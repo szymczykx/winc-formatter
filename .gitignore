@@ -1,0 +1,6 @@
+/agent-memory/
+/node_modules/
+/work/
+/dist/
+/target/
+.DS_Store

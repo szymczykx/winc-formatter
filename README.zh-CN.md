@@ -1,0 +1,90 @@
+# Winc Formatter
+
+[English](README.md) · 简体中文
+
+在 macOS 的 Winc 中格式化当前文档。提供 62 种专用格式化和 67 种可选的基础排版，支持快捷键、右键菜单、状态栏和保存时格式化。手动操作会保留未保存的编辑，按 ⌘Z 可撤销。SQL 仅做文本排版，不连接数据库。
+
+## 安装与升级
+
+使用 Winc 0.3.1030 或兼容版本。在「设置 → 模块」开启「插件」，再在「设置 → 插件」中选择一种安装方式。
+
+| 版本 | 安装方法 | 所需程序与权限 |
+| --- | --- | --- |
+| 社区版 | 在「浏览」中搜索 Winc Formatter。找不到时，在「添加插件 → 从 Git 地址安装」输入下方仓库地址 | 安装 [Node.js](https://nodejs.org/) 24.15 或更高版本，允许启动 `node` |
+| 内置运行环境版 | 从 [GitHub Releases](https://github.com/szymczykx/winc-formatter/releases) 下载 `iks.formatter-0.2.1.zip`，在「添加插件」中选择该 ZIP | 仅适用于 Apple 芯片 Mac。允许 macOS 自带的 `env` 启动包内 Node.js |
+
+```text
+https://github.com/szymczykx/winc-formatter.git
+```
+
+两个版本的插件 ID 都是 `iks.formatter`，使用其中一个即可。切换来源时请核对替换提示和权限。启用后，打开一个已命名的本地文件，按 **⌃⌥F**。在「设置 → 格式化」中可核对当前语言下是否显示「来自 Winc Formatter」。
+
+## 所需程序
+
+插件自带排版引擎，不会自动下载软件。社区版需要 Winc 能在 PATH 中找到 `node`，在终端用 `node -v` 检查版本。两个版本默认都无需另装 Prettier、google-java-format 或 JDK。希望沿用 0.1.0 的 Java 风格时，可在插件设置中选择 Eclipse JDT，此时 Node.js 会启动本机的 Java，需 JDK 17 或更高版本。
+
+## 命令与快捷键
+
+| 命令 | 默认快捷键 | 作用 |
+| --- | --- | --- |
+| 格式化文档 | ⌥⌘L | 使用 Winc 当前选择的格式化工具。项目或用户明确指定的命令优先 |
+| Winc Formatter：格式化当前文档 | ⌃⌥F | 对支持的代码、模板和配置文件直接调用插件 |
+| Winc Formatter：基础文本排版 | ⌃⌥F | 对其他类型处理换行和文件末尾，仅在开启基础排版时出现 |
+| Winc Formatter：修复当前文档 | ⌃⌥⇧F | 应用独立的修复规则，仅在开启修复工具时出现 |
+| 撤销 | ⌘Z | 撤销上一次编辑 |
+
+⌃ 为 Control，⌥ 为 Option，⇧ 为 Shift，⌘ 为 Command。快捷键可在「设置 → 快捷键」搜索 Winc Formatter 后调整。原生快捷键以当前键位方案为准。右键菜单和状态栏提供手动格式化入口。保存时格式化和排除语言在「设置 → 格式化」中设置。
+
+## 专用格式化
+
+下面 62 种类型默认接入「格式化文档」。语言名称与扩展名并非一一对应。例如 JSX 归入 JavaScript，JSONC、JSON5、JSON Lines 归入 JSON。
+
+| 类型 | 处理方式 |
+| --- | --- |
+| JavaScript、TypeScript、TSX、Angular、Vue、HTML、Handlebars、CSS、SCSS、Less、JSON、Markdown、MDX、YAML、GraphQL | Prettier 3，覆盖 JSX、Flow、Glimmer、MJML、PostCSS 等。JSON Lines 保留一行一条记录 |
+| Astro、Svelte、PHP、Pug、Liquid、Jinja、Nunjucks、Nginx、LaTeX、Solidity、Prisma、GLSL | 预装的 Prettier 扩展 |
+| XML、SVG | XML 插件，默认保留文本节点空白，适用于 pom.xml 和 MyBatis 映射文件 |
+| WXML、WXS、WXSS | 分别按 HTML、JavaScript、CSS 兼容语法处理 |
+| Java | 默认 4 空格 AOSP，可换 2 空格 Google。保留未使用的 import。Eclipse JDT 可选 1 到 8 空格 |
+| SQL | sql-formatter。支持手选 PostgreSQL、MySQL、Oracle 查询（plsql）、SQLite、SQL Server 等方言 |
+| C、C++、Objective-C、Objective-C++、C#、Protobuf、Verilog | clang-format，默认 LLVM 风格，不重排 include |
+| Python、Go、Shell、Lua、TOML、Zig、Dart | 内置 Ruff、gofmt、shfmt、Lua 格式化器、Taplo、Zig 和 Dart 格式化器 |
+| Kotlin、Ruby、Rust、Swift | 内置 WebAssembly 引擎 |
+| Dockerfile、F#、INI、KDL、Typst、Nix、Visual Basic | dprint 插件，包括 Fantomas 和 Roslyn |
+| Sass、Clojure、Properties | Sass Formatter、Standard Clojure Style 和 Java 属性分隔符排版。Properties 保留续行、注释与值里的空白 |
+
+## 基础排版的完整列表
+
+在「设置 → 插件 → Winc Formatter」打开「为其他语言启用基础排版」后，下列 67 种类型可使用 ⌥⌘L 或 ⌃⌥F。插件只处理换行、文件末尾和项目明确指定的行尾空格，保留原有缩进和代码布局。
+
+| 首字母 | Winc 语言名称 |
+| --- | --- |
+| A–C | Ada、ANTLR、Apache、ArkTS、AsciiDoc、ASL、Assembly、AWK、Batch、Caddyfile、Cangjie、CMake、CODEOWNERS、Common Lisp、CSV、CUE |
+| D–G | D、Device Tree、Diff、Dotenv、Elixir、Elm、Erlang、Fish、Fortran、GDScript、Git Attributes、Gleam、Groovy |
+| H–L | Haskell、HCL、HLSL、HTTP、Ignore、Jai、jq、Julia、Justfile、Lean、LLVM IR、Log |
+| M–P | Makefile、MATLAB、Mermaid、Meson、MoonBit、Nim、Nushell、OCaml、Odin、Pascal、Perl、PowerShell、Prolog |
+| R–W | R、reStructuredText、Scala、Scheme、SPARQL、Tcl、Thrift、TSV、Vala、VHDL、Vim Script、WebAssembly Text、WGSL |
+
+## 常用设置
+
+在「设置 → 插件 → Winc Formatter」修改。通用缩进默认 2 空格，建议行宽默认 120。部分引擎有自己的固定样式。JavaScript 默认双引号和分号。
+
+- **项目规则**　默认关闭「信任并使用项目 Prettier 配置」。开启后会读取 Prettier 配置和 `.editorconfig`，并可能在本机执行项目脚本和第三方扩展。仅在信任的项目中开启。无论开关状态如何，插件都遵循从文件目录到 Git 根目录之间最近的 `.prettierignore`。
+- **SQL 方言**　默认自动判断文件名和常用语法。遇到 PostgreSQL 美元引号、类型转换和位置参数时采用 PostgreSQL 模式。保留美元引号内的函数、过程与匿名块正文。混合方言或模板 SQL 可能需要手选方言。
+- **基础排版**　默认关闭。只有 `.editorconfig` 明确要求时才会去掉行尾空格。补丁上下文、表格字段和 Makefile 制表符可能有意义，启用前请核对项目规则。
+- **修复工具**　默认关闭。启用后为所有已列类型修复重复 UTF-8 BOM 和混用的换行。JS、TS、TSX、CSS 另用 Biome 的安全修复，Python 仅处理多重导入、冗余分号和无占位符的 f 字符串。修复可能改变代码，建议先按 ⌃⌥⇧F 检查结果。已有项目修复命令优先。
+
+## 排查
+
+- ⌃⌥F 可用但 ⌥⌘L 没有调用插件时，检查「接入『格式化文档』」和该语言的显式命令。
+- SQL 仍提示 `Unexpected "$$"` 时，确认版本至少为 0.2.0，且 SQL 方言为「自动识别」或 `postgresql`。
+- JDT 启动失败时选择包含 `bin/java` 的 JDK 目录，或改用内置引擎。JDT 仍按 Java 21 语法排版。
+- 常规安装保留默认路径。加载开发目录时，把「原生格式化脚本路径」设为该目录的 `formatter.mjs`。内置运行环境版还要把「原生格式化运行时路径」设为该目录的 `runtime/node`。
+
+## 已知限制
+
+适用于 macOS 本地工作区，已在 Apple 芯片 Mac 上验证。未覆盖远程主机、其他插件动态新增的语言或任意二进制文件。Winc 一个语言分类下可能有多种语法，例如 Shell 中的 zsh 扩展、Python 分类下的 Starlark、Visual Basic 分类下的 VBScript 不保证兼容。遇到解析错误时不提交替换内容。原有代码风格以项目选择的引擎为准。
+
+## 许可证与源码
+
+[Winc Formatter](https://github.com/szymczykx/winc-formatter) 的原创代码采用 [MIT 许可证](LICENSE)。随包引擎和依赖沿用各自的许可，详见插件目录中的 `LICENSES.txt` 和对应组件的声明。

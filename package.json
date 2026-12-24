@@ -1,0 +1,72 @@
+{
+  "name": "winc-formatter",
+  "version": "0.2.1",
+  "description": "Winc formatter and optional fixers for local files on macOS",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs && WINC_DISTRIBUTION=registry node --test test/*.test.mjs",
+    "package": "npm run build && npm run check",
+    "pretest": "npm run package",
+    "stage:registry": "node scripts/stage-registry.mjs"
+  },
+  "dependencies": {
+    "@astral-sh/ruff-wasm-web": "0.17.8",
+    "@biomejs/js-api": "6.1.0",
+    "@biomejs/wasm-nodejs": "2.6.12",
+    "@chrisoakman/standard-clojure-style": "0.29.0",
+    "@dprint/alejandra": "0.6.0",
+    "@dprint/dockerfile": "0.11.0",
+    "@dprint/fantomas": "0.1.0",
+    "@dprint/formatter": "0.6.0",
+    "@dprint/ini": "0.2.0",
+    "@dprint/kdl": "0.6.1",
+    "@dprint/roslyn": "0.24.2",
+    "@dprint/typstyle": "0.8.0",
+    "@prettier/plugin-php": "0.26.0",
+    "@prettier/plugin-pug": "3.4.2",
+    "@prettier/plugin-xml": "3.4.2",
+    "@scalar/java-fmt": "0.4.3",
+    "@scalar/kotlin-fmt": "0.5.0",
+    "@scalar/ruby-fmt": "0.9.0",
+    "@scalar/rust-fmt": "0.5.0",
+    "@scalar/swift-fmt": "0.3.1",
+    "@shopify/prettier-plugin-liquid": "1.11.9",
+    "@wasm-fmt/clang-format": "23.1.7",
+    "@wasm-fmt/dart_fmt": "0.4.0",
+    "@wasm-fmt/gofmt": "0.8.0",
+    "@wasm-fmt/lua_fmt": "0.4.2",
+    "@wasm-fmt/ruff_fmt": "0.17.7",
+    "@wasm-fmt/shfmt": "0.3.0",
+    "@wasm-fmt/taplo_fmt": "0.3.0",
+    "@wasm-fmt/zig_fmt": "0.16.0",
+    "editorconfig": "4.0.3",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "0.14.1",
+    "prettier-plugin-glsl": "0.3.1",
+    "prettier-plugin-jinja-template": "2.2.0",
+    "prettier-plugin-latex": "2.0.1",
+    "prettier-plugin-nginx": "2.0.0",
+    "prettier-plugin-nunjucks": "0.2.4",
+    "prettier-plugin-prisma": "5.0.0",
+    "prettier-plugin-solidity": "1.4.3",
+    "prettier-plugin-svelte": "4.2.0",
+    "sass-formatter": "0.8.0",
+    "sql-formatter": "15.10.1",
+    "svelte": "5.63.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/szymczykx/winc-formatter.git"
+  }
+}

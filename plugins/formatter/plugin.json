@@ -1,0 +1,4100 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "iks.formatter",
+  "name": "Winc Formatter",
+  "version": "0.2.1",
+  "description": "%description.registry%",
+  "winc": ">=0.3.1030",
+  "license": "MIT",
+  "platforms": [
+    "macos"
+  ],
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "node"
+    }
+  ],
+  "requires": [
+    {
+      "program": "node",
+      "url": "https://nodejs.org/",
+      "message": "%node.help%"
+    }
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "pug",
+        "name": "Pug",
+        "extensions": [
+          "pug",
+          "jade"
+        ]
+      },
+      {
+        "language": "javascript",
+        "extensions": [
+          "js.flow",
+          "es",
+          "es6",
+          "javascript",
+          "jsm",
+          "jslib",
+          "jake"
+        ]
+      },
+      {
+        "language": "css",
+        "extensions": [
+          "pcss",
+          "postcss"
+        ]
+      },
+      {
+        "language": "html",
+        "extensions": [
+          "mjml",
+          "hta",
+          "xht"
+        ]
+      },
+      {
+        "language": "markdown",
+        "extensions": [
+          "mdwn",
+          "mkdown",
+          "livemd",
+          "ronn"
+        ]
+      },
+      {
+        "language": "json",
+        "extensions": [
+          "json.example",
+          "code-snippets",
+          "hujson",
+          "topojson",
+          "importmap",
+          "avsc",
+          "gltf",
+          "har",
+          "mcmeta",
+          "sarif",
+          "webapp"
+        ],
+        "fileNames": [
+          ".babelrc.json",
+          ".jscsrc",
+          ".jslintrc",
+          ".nycrc",
+          ".watchmanconfig",
+          ".tern-project"
+        ]
+      },
+      {
+        "language": "yaml",
+        "fileNames": [
+          ".stylelintrc",
+          ".lintstagedrc",
+          ".gemrc",
+          ".clangd",
+          "CITATION.cff"
+        ]
+      },
+      {
+        "language": "xml",
+        "extensions": [
+          "pom",
+          "rdf",
+          "xul",
+          "xlf",
+          "xliff",
+          "xjb",
+          "xpl",
+          "iml",
+          "xacro",
+          "urdf",
+          "gpx",
+          "jspx"
+        ]
+      },
+      {
+        "language": "sql",
+        "extensions": [
+          "ddl",
+          "dml",
+          "psql",
+          "pgsql",
+          "plsql",
+          "mysql",
+          "sqlite.sql",
+          "tsql",
+          "hql"
+        ]
+      },
+      {
+        "language": "protobuf",
+        "extensions": [
+          "textproto",
+          "pbtxt",
+          "prototxt"
+        ]
+      }
+    ],
+    "settings": [
+      {
+        "key": "native",
+        "title": "%settings.native%",
+        "type": "boolean",
+        "default": true,
+        "description": "%native.help%"
+      },
+      {
+        "key": "basic",
+        "title": "%settings.basic%",
+        "type": "boolean",
+        "default": false,
+        "description": "%basic.help%"
+      },
+      {
+        "key": "fixers",
+        "title": "%settings.fixers%",
+        "type": "boolean",
+        "default": false,
+        "description": "%fix.help%"
+      },
+      {
+        "key": "width",
+        "title": "%settings.width%",
+        "type": "number",
+        "default": 120,
+        "integer": true,
+        "min": 40,
+        "max": 300
+      },
+      {
+        "key": "indent",
+        "title": "%settings.indent%",
+        "type": "number",
+        "default": 2,
+        "integer": true,
+        "min": 1,
+        "max": 8
+      },
+      {
+        "key": "javaEngine",
+        "title": "%settings.javaEngine%",
+        "type": "choice",
+        "default": "builtin",
+        "options": [
+          "builtin",
+          "jdt"
+        ],
+        "optionLabels": [
+          "%java.builtin%",
+          "%java.jdt%"
+        ]
+      },
+      {
+        "key": "javaIndent",
+        "title": "%settings.javaIndent%",
+        "type": "number",
+        "default": 4,
+        "integer": true,
+        "min": 1,
+        "max": 8,
+        "description": "%java.indent%"
+      },
+      {
+        "key": "singleQuote",
+        "title": "%settings.singleQuote%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "semi",
+        "title": "%settings.semi%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "projectConfig",
+        "title": "%settings.projectConfig%",
+        "type": "boolean",
+        "default": false,
+        "description": "%project.help%"
+      },
+      {
+        "key": "xmlWhitespace",
+        "title": "%settings.xmlWhitespace%",
+        "type": "choice",
+        "default": "preserve",
+        "options": [
+          "preserve",
+          "strict",
+          "ignore"
+        ],
+        "optionLabels": [
+          "%xml.preserve%",
+          "%xml.strict%",
+          "%xml.ignore%"
+        ]
+      },
+      {
+        "key": "dialect",
+        "title": "%settings.dialect%",
+        "type": "choice",
+        "default": "auto",
+        "options": [
+          "auto",
+          "bigquery",
+          "clickhouse",
+          "db2",
+          "db2i",
+          "duckdb",
+          "hive",
+          "mariadb",
+          "mysql",
+          "n1ql",
+          "plsql",
+          "postgresql",
+          "redshift",
+          "spark",
+          "sqlite",
+          "sql",
+          "tidb",
+          "trino",
+          "transactsql",
+          "tsql",
+          "singlestoredb",
+          "snowflake"
+        ],
+        "optionLabels": [
+          "%sql.auto%",
+          "bigquery",
+          "clickhouse",
+          "db2",
+          "db2i",
+          "duckdb",
+          "hive",
+          "mariadb",
+          "mysql",
+          "n1ql",
+          "plsql",
+          "postgresql",
+          "redshift",
+          "spark",
+          "sqlite",
+          "sql",
+          "tidb",
+          "trino",
+          "transactsql",
+          "tsql",
+          "singlestoredb",
+          "snowflake"
+        ],
+        "description": "%sql.help%"
+      },
+      {
+        "key": "keywords",
+        "title": "%settings.keywords%",
+        "type": "choice",
+        "default": "preserve",
+        "options": [
+          "preserve",
+          "upper",
+          "lower"
+        ],
+        "optionLabels": [
+          "%sql.keep%",
+          "%sql.upper%",
+          "%sql.lower%"
+        ]
+      },
+      {
+        "key": "javaHome",
+        "title": "%settings.javaHome%",
+        "type": "folder",
+        "default": "",
+        "description": "%jdk.help%"
+      },
+      {
+        "key": "runner",
+        "title": "%settings.runner%",
+        "type": "file",
+        "default": "~/Library/Application Support/winc/plugins/iks.formatter/formatter.mjs",
+        "extensions": [
+          "mjs"
+        ],
+        "description": "%path.help%"
+      }
+    ],
+    "formatters": [
+      {
+        "language": "javascript",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=javascript --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "typescript",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=typescript --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "tsx",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=tsx --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "angular",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=angular --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "vue",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vue --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "html",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=html --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "handlebars",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=handlebars --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "css",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=css --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "scss",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=scss --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "less",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=less --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "json",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=json --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "markdown",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=markdown --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "mdx",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=mdx --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "yaml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=yaml --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "graphql",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=graphql --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "xml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=xml --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "svg",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=svg --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "sql",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=sql --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "java",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=java --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "wxml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wxml --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "wxs",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wxs --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "wxss",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wxss --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "astro",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=astro --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "svelte",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=svelte --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "php",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=php --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "liquid",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=liquid --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "jinja",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=jinja --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "nunjucks",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nunjucks --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "nginx",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nginx --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "latex",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=latex --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "solidity",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=solidity --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "prisma",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=prisma --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "sass",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=sass --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "toml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=toml --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "python",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=python --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "go",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=go --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "shell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=shell --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "lua",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=lua --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "zig",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=zig --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "dart",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=dart --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "kotlin",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=kotlin --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "ruby",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ruby --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "rust",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=rust --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "swift",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=swift --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "c",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=c --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "cpp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cpp --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "objective-c",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=objective-c --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "objective-cpp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=objective-cpp --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "csharp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=csharp --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "protobuf",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=protobuf --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "verilog",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=verilog --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "dockerfile",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=dockerfile --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "properties",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=properties --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "ini",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ini --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "fsharp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=fsharp --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "kdl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=kdl --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "typst",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=typst --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "nix",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nix --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "vb",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vb --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "clojure",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=clojure --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "glsl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=glsl --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "pug",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=pug --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true
+          }
+        }
+      },
+      {
+        "language": "ada",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ada --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "antlr",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=antlr --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "apache",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=apache --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "arkts",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=arkts --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "asciidoc",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=asciidoc --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "asl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=asl --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "assembly",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=assembly --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "awk",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=awk --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "batch",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=batch --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "caddy",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=caddy --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "cangjie",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cangjie --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "cmake",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cmake --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "codeowners",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=codeowners --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "common-lisp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=common-lisp --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "csv",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=csv --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "cue",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cue --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "d",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=d --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "device-tree",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=device-tree --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "diff",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=diff --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "dotenv",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=dotenv --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "elixir",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=elixir --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "elm",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=elm --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "erlang",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=erlang --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "fish",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=fish --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "fortran",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=fortran --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "gdscript",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=gdscript --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "gitattributes",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=gitattributes --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "gleam",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=gleam --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "groovy",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=groovy --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "haskell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=haskell --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "hcl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=hcl --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "hlsl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=hlsl --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "http",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=http --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "ignore",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ignore --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "jai",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=jai --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "jq",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=jq --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "julia",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=julia --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "justfile",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=justfile --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "lean",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=lean --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "llvm",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=llvm --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "log",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=log --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "makefile",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=makefile --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "matlab",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=matlab --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "mermaid",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=mermaid --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "meson",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=meson --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "moonbit",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=moonbit --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "nim",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nim --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "nushell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nushell --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "ocaml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ocaml --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "odin",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=odin --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "pascal",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=pascal --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "perl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=perl --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "powershell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=powershell --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "prolog",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=prolog --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "r",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=r --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "restructuredtext",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=restructuredtext --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "scala",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=scala --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "scheme",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=scheme --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "sparql",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=sparql --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "tcl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=tcl --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "thrift",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=thrift --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "tsv",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=tsv --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "vala",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vala --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "vhdl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vhdl --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "vim",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vim --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "wat",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wat --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      },
+      {
+        "language": "wgsl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wgsl --task=text --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "native": true,
+            "basic": true
+          }
+        }
+      }
+    ],
+    "fixers": [
+      {
+        "language": "javascript",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=javascript --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "typescript",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=typescript --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "tsx",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=tsx --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "angular",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=angular --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "vue",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vue --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "html",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=html --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "handlebars",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=handlebars --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "css",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=css --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "scss",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=scss --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "less",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=less --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "json",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=json --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "markdown",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=markdown --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "mdx",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=mdx --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "yaml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=yaml --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "graphql",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=graphql --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "xml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=xml --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "svg",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=svg --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "sql",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=sql --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "java",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=java --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "wxml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wxml --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "wxs",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wxs --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "wxss",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wxss --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "astro",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=astro --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "svelte",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=svelte --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "php",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=php --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "liquid",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=liquid --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "jinja",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=jinja --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "nunjucks",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nunjucks --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "nginx",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nginx --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "latex",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=latex --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "solidity",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=solidity --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "prisma",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=prisma --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "sass",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=sass --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "toml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=toml --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "python",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=python --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "go",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=go --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "shell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=shell --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "lua",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=lua --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "zig",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=zig --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "dart",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=dart --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "kotlin",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=kotlin --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "ruby",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ruby --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "rust",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=rust --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "swift",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=swift --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "c",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=c --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "cpp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cpp --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "objective-c",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=objective-c --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "objective-cpp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=objective-cpp --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "csharp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=csharp --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "protobuf",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=protobuf --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "verilog",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=verilog --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "dockerfile",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=dockerfile --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "properties",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=properties --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "ini",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ini --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "fsharp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=fsharp --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "kdl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=kdl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "typst",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=typst --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "nix",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nix --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "vb",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vb --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "clojure",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=clojure --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "glsl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=glsl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "pug",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=pug --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "ada",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ada --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "antlr",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=antlr --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "apache",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=apache --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "arkts",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=arkts --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "asciidoc",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=asciidoc --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "asl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=asl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "assembly",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=assembly --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "awk",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=awk --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "batch",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=batch --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "caddy",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=caddy --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "cangjie",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cangjie --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "cmake",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cmake --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "codeowners",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=codeowners --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "common-lisp",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=common-lisp --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "csv",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=csv --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "cue",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=cue --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "d",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=d --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "device-tree",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=device-tree --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "diff",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=diff --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "dotenv",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=dotenv --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "elixir",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=elixir --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "elm",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=elm --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "erlang",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=erlang --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "fish",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=fish --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "fortran",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=fortran --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "gdscript",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=gdscript --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "gitattributes",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=gitattributes --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "gleam",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=gleam --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "groovy",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=groovy --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "haskell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=haskell --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "hcl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=hcl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "hlsl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=hlsl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "http",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=http --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "ignore",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ignore --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "jai",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=jai --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "jq",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=jq --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "julia",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=julia --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "justfile",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=justfile --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "lean",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=lean --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "llvm",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=llvm --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "log",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=log --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "makefile",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=makefile --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "matlab",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=matlab --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "mermaid",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=mermaid --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "meson",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=meson --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "moonbit",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=moonbit --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "nim",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nim --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "nushell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=nushell --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "ocaml",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=ocaml --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "odin",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=odin --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "pascal",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=pascal --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "perl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=perl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "powershell",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=powershell --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "prolog",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=prolog --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "r",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=r --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "restructuredtext",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=restructuredtext --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "scala",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=scala --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "scheme",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=scheme --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "sparql",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=sparql --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "tcl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=tcl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "thrift",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=thrift --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "tsv",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=tsv --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "vala",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vala --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "vhdl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vhdl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "vim",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=vim --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "wat",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wat --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      },
+      {
+        "language": "wgsl",
+        "localBin": [],
+        "command": "node -- ${setting:runner} --file={file} --language=wgsl --task=fix --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "when": {
+          "settings": {
+            "fixers": true
+          }
+        }
+      }
+    ],
+    "commands": [
+      {
+        "id": "format-document",
+        "title": "%command.format%",
+        "when": {
+          "languages": [
+            "javascript",
+            "typescript",
+            "tsx",
+            "angular",
+            "vue",
+            "html",
+            "handlebars",
+            "css",
+            "scss",
+            "less",
+            "json",
+            "markdown",
+            "mdx",
+            "yaml",
+            "graphql",
+            "xml",
+            "svg",
+            "sql",
+            "java",
+            "wxml",
+            "wxs",
+            "wxss",
+            "astro",
+            "svelte",
+            "php",
+            "liquid",
+            "jinja",
+            "nunjucks",
+            "nginx",
+            "latex",
+            "solidity",
+            "prisma",
+            "sass",
+            "toml",
+            "python",
+            "go",
+            "shell",
+            "lua",
+            "zig",
+            "dart",
+            "kotlin",
+            "ruby",
+            "rust",
+            "swift",
+            "c",
+            "cpp",
+            "objective-c",
+            "objective-cpp",
+            "csharp",
+            "protobuf",
+            "verilog",
+            "dockerfile",
+            "properties",
+            "ini",
+            "fsharp",
+            "kdl",
+            "typst",
+            "nix",
+            "vb",
+            "clojure",
+            "glsl",
+            "pug"
+          ],
+          "remote": false
+        },
+        "command": "node",
+        "shell": false,
+        "args": [
+          "--",
+          "${plugin:dir}/formatter.mjs",
+          "--file=${file:path}",
+          "--language=auto",
+          "--task=format",
+          "--width=${setting:width}",
+          "--indent=${setting:indent}",
+          "--javaEngine=${setting:javaEngine}",
+          "--javaIndent=${setting:javaIndent}",
+          "--singleQuote=${setting:singleQuote}",
+          "--semi=${setting:semi}",
+          "--projectConfig=${setting:projectConfig}",
+          "--xmlWhitespace=${setting:xmlWhitespace}",
+          "--dialect=${setting:dialect}",
+          "--keywords=${setting:keywords}",
+          "--javaHome=${setting:javaHome}"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "format-text",
+        "title": "%command.text%",
+        "when": {
+          "languages": [
+            "ada",
+            "antlr",
+            "apache",
+            "arkts",
+            "asciidoc",
+            "asl",
+            "assembly",
+            "awk",
+            "batch",
+            "caddy",
+            "cangjie",
+            "cmake",
+            "codeowners",
+            "common-lisp",
+            "csv",
+            "cue",
+            "d",
+            "device-tree",
+            "diff",
+            "dotenv",
+            "elixir",
+            "elm",
+            "erlang",
+            "fish",
+            "fortran",
+            "gdscript",
+            "gitattributes",
+            "gleam",
+            "groovy",
+            "haskell",
+            "hcl",
+            "hlsl",
+            "http",
+            "ignore",
+            "jai",
+            "jq",
+            "julia",
+            "justfile",
+            "lean",
+            "llvm",
+            "log",
+            "makefile",
+            "matlab",
+            "mermaid",
+            "meson",
+            "moonbit",
+            "nim",
+            "nushell",
+            "ocaml",
+            "odin",
+            "pascal",
+            "perl",
+            "powershell",
+            "prolog",
+            "r",
+            "restructuredtext",
+            "scala",
+            "scheme",
+            "sparql",
+            "tcl",
+            "thrift",
+            "tsv",
+            "vala",
+            "vhdl",
+            "vim",
+            "wat",
+            "wgsl"
+          ],
+          "remote": false,
+          "settings": {
+            "basic": true
+          }
+        },
+        "command": "node",
+        "shell": false,
+        "args": [
+          "--",
+          "${plugin:dir}/formatter.mjs",
+          "--file=${file:path}",
+          "--language=auto",
+          "--task=text",
+          "--width=${setting:width}",
+          "--indent=${setting:indent}",
+          "--javaEngine=${setting:javaEngine}",
+          "--javaIndent=${setting:javaIndent}",
+          "--singleQuote=${setting:singleQuote}",
+          "--semi=${setting:semi}",
+          "--projectConfig=${setting:projectConfig}",
+          "--xmlWhitespace=${setting:xmlWhitespace}",
+          "--dialect=${setting:dialect}",
+          "--keywords=${setting:keywords}",
+          "--javaHome=${setting:javaHome}"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "fix-document",
+        "title": "%command.fix%",
+        "when": {
+          "languages": [
+            "javascript",
+            "typescript",
+            "tsx",
+            "angular",
+            "vue",
+            "html",
+            "handlebars",
+            "css",
+            "scss",
+            "less",
+            "json",
+            "markdown",
+            "mdx",
+            "yaml",
+            "graphql",
+            "xml",
+            "svg",
+            "sql",
+            "java",
+            "wxml",
+            "wxs",
+            "wxss",
+            "astro",
+            "svelte",
+            "php",
+            "liquid",
+            "jinja",
+            "nunjucks",
+            "nginx",
+            "latex",
+            "solidity",
+            "prisma",
+            "sass",
+            "toml",
+            "python",
+            "go",
+            "shell",
+            "lua",
+            "zig",
+            "dart",
+            "kotlin",
+            "ruby",
+            "rust",
+            "swift",
+            "c",
+            "cpp",
+            "objective-c",
+            "objective-cpp",
+            "csharp",
+            "protobuf",
+            "verilog",
+            "dockerfile",
+            "properties",
+            "ini",
+            "fsharp",
+            "kdl",
+            "typst",
+            "nix",
+            "vb",
+            "clojure",
+            "glsl",
+            "pug",
+            "ada",
+            "antlr",
+            "apache",
+            "arkts",
+            "asciidoc",
+            "asl",
+            "assembly",
+            "awk",
+            "batch",
+            "caddy",
+            "cangjie",
+            "cmake",
+            "codeowners",
+            "common-lisp",
+            "csv",
+            "cue",
+            "d",
+            "device-tree",
+            "diff",
+            "dotenv",
+            "elixir",
+            "elm",
+            "erlang",
+            "fish",
+            "fortran",
+            "gdscript",
+            "gitattributes",
+            "gleam",
+            "groovy",
+            "haskell",
+            "hcl",
+            "hlsl",
+            "http",
+            "ignore",
+            "jai",
+            "jq",
+            "julia",
+            "justfile",
+            "lean",
+            "llvm",
+            "log",
+            "makefile",
+            "matlab",
+            "mermaid",
+            "meson",
+            "moonbit",
+            "nim",
+            "nushell",
+            "ocaml",
+            "odin",
+            "pascal",
+            "perl",
+            "powershell",
+            "prolog",
+            "r",
+            "restructuredtext",
+            "scala",
+            "scheme",
+            "sparql",
+            "tcl",
+            "thrift",
+            "tsv",
+            "vala",
+            "vhdl",
+            "vim",
+            "wat",
+            "wgsl"
+          ],
+          "remote": false,
+          "settings": {
+            "fixers": true
+          }
+        },
+        "command": "node",
+        "shell": false,
+        "args": [
+          "--",
+          "${plugin:dir}/formatter.mjs",
+          "--file=${file:path}",
+          "--language=auto",
+          "--task=fix",
+          "--width=${setting:width}",
+          "--indent=${setting:indent}",
+          "--javaEngine=${setting:javaEngine}",
+          "--javaIndent=${setting:javaIndent}",
+          "--singleQuote=${setting:singleQuote}",
+          "--semi=${setting:semi}",
+          "--projectConfig=${setting:projectConfig}",
+          "--xmlWhitespace=${setting:xmlWhitespace}",
+          "--dialect=${setting:dialect}",
+          "--keywords=${setting:keywords}",
+          "--javaHome=${setting:javaHome}"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "ctrl+alt+f",
+        "command": "iks.formatter.format-document",
+        "when": {
+          "languages": [
+            "javascript",
+            "typescript",
+            "tsx",
+            "angular",
+            "vue",
+            "html",
+            "handlebars",
+            "css",
+            "scss",
+            "less",
+            "json",
+            "markdown",
+            "mdx",
+            "yaml",
+            "graphql",
+            "xml",
+            "svg",
+            "sql",
+            "java",
+            "wxml",
+            "wxs",
+            "wxss",
+            "astro",
+            "svelte",
+            "php",
+            "liquid",
+            "jinja",
+            "nunjucks",
+            "nginx",
+            "latex",
+            "solidity",
+            "prisma",
+            "sass",
+            "toml",
+            "python",
+            "go",
+            "shell",
+            "lua",
+            "zig",
+            "dart",
+            "kotlin",
+            "ruby",
+            "rust",
+            "swift",
+            "c",
+            "cpp",
+            "objective-c",
+            "objective-cpp",
+            "csharp",
+            "protobuf",
+            "verilog",
+            "dockerfile",
+            "properties",
+            "ini",
+            "fsharp",
+            "kdl",
+            "typst",
+            "nix",
+            "vb",
+            "clojure",
+            "glsl",
+            "pug"
+          ],
+          "remote": false
+        }
+      },
+      {
+        "key": "ctrl+alt+f",
+        "command": "iks.formatter.format-text",
+        "when": {
+          "languages": [
+            "ada",
+            "antlr",
+            "apache",
+            "arkts",
+            "asciidoc",
+            "asl",
+            "assembly",
+            "awk",
+            "batch",
+            "caddy",
+            "cangjie",
+            "cmake",
+            "codeowners",
+            "common-lisp",
+            "csv",
+            "cue",
+            "d",
+            "device-tree",
+            "diff",
+            "dotenv",
+            "elixir",
+            "elm",
+            "erlang",
+            "fish",
+            "fortran",
+            "gdscript",
+            "gitattributes",
+            "gleam",
+            "groovy",
+            "haskell",
+            "hcl",
+            "hlsl",
+            "http",
+            "ignore",
+            "jai",
+            "jq",
+            "julia",
+            "justfile",
+            "lean",
+            "llvm",
+            "log",
+            "makefile",
+            "matlab",
+            "mermaid",
+            "meson",
+            "moonbit",
+            "nim",
+            "nushell",
+            "ocaml",
+            "odin",
+            "pascal",
+            "perl",
+            "powershell",
+            "prolog",
+            "r",
+            "restructuredtext",
+            "scala",
+            "scheme",
+            "sparql",
+            "tcl",
+            "thrift",
+            "tsv",
+            "vala",
+            "vhdl",
+            "vim",
+            "wat",
+            "wgsl"
+          ],
+          "remote": false,
+          "settings": {
+            "basic": true
+          }
+        }
+      },
+      {
+        "key": "ctrl+alt+shift+f",
+        "command": "iks.formatter.fix-document",
+        "when": {
+          "languages": [
+            "javascript",
+            "typescript",
+            "tsx",
+            "angular",
+            "vue",
+            "html",
+            "handlebars",
+            "css",
+            "scss",
+            "less",
+            "json",
+            "markdown",
+            "mdx",
+            "yaml",
+            "graphql",
+            "xml",
+            "svg",
+            "sql",
+            "java",
+            "wxml",
+            "wxs",
+            "wxss",
+            "astro",
+            "svelte",
+            "php",
+            "liquid",
+            "jinja",
+            "nunjucks",
+            "nginx",
+            "latex",
+            "solidity",
+            "prisma",
+            "sass",
+            "toml",
+            "python",
+            "go",
+            "shell",
+            "lua",
+            "zig",
+            "dart",
+            "kotlin",
+            "ruby",
+            "rust",
+            "swift",
+            "c",
+            "cpp",
+            "objective-c",
+            "objective-cpp",
+            "csharp",
+            "protobuf",
+            "verilog",
+            "dockerfile",
+            "properties",
+            "ini",
+            "fsharp",
+            "kdl",
+            "typst",
+            "nix",
+            "vb",
+            "clojure",
+            "glsl",
+            "pug",
+            "ada",
+            "antlr",
+            "apache",
+            "arkts",
+            "asciidoc",
+            "asl",
+            "assembly",
+            "awk",
+            "batch",
+            "caddy",
+            "cangjie",
+            "cmake",
+            "codeowners",
+            "common-lisp",
+            "csv",
+            "cue",
+            "d",
+            "device-tree",
+            "diff",
+            "dotenv",
+            "elixir",
+            "elm",
+            "erlang",
+            "fish",
+            "fortran",
+            "gdscript",
+            "gitattributes",
+            "gleam",
+            "groovy",
+            "haskell",
+            "hcl",
+            "hlsl",
+            "http",
+            "ignore",
+            "jai",
+            "jq",
+            "julia",
+            "justfile",
+            "lean",
+            "llvm",
+            "log",
+            "makefile",
+            "matlab",
+            "mermaid",
+            "meson",
+            "moonbit",
+            "nim",
+            "nushell",
+            "ocaml",
+            "odin",
+            "pascal",
+            "perl",
+            "powershell",
+            "prolog",
+            "r",
+            "restructuredtext",
+            "scala",
+            "scheme",
+            "sparql",
+            "tcl",
+            "thrift",
+            "tsv",
+            "vala",
+            "vhdl",
+            "vim",
+            "wat",
+            "wgsl"
+          ],
+          "remote": false,
+          "settings": {
+            "fixers": true
+          }
+        }
+      }
+    ],
+    "menus": [
+      {
+        "where": [
+          "editor"
+        ],
+        "command": "format-document",
+        "icon": "winc:format",
+        "when": {
+          "languages": [
+            "javascript",
+            "typescript",
+            "tsx",
+            "angular",
+            "vue",
+            "html",
+            "handlebars",
+            "css",
+            "scss",
+            "less",
+            "json",
+            "markdown",
+            "mdx",
+            "yaml",
+            "graphql",
+            "xml",
+            "svg",
+            "sql",
+            "java",
+            "wxml",
+            "wxs",
+            "wxss",
+            "astro",
+            "svelte",
+            "php",
+            "liquid",
+            "jinja",
+            "nunjucks",
+            "nginx",
+            "latex",
+            "solidity",
+            "prisma",
+            "sass",
+            "toml",
+            "python",
+            "go",
+            "shell",
+            "lua",
+            "zig",
+            "dart",
+            "kotlin",
+            "ruby",
+            "rust",
+            "swift",
+            "c",
+            "cpp",
+            "objective-c",
+            "objective-cpp",
+            "csharp",
+            "protobuf",
+            "verilog",
+            "dockerfile",
+            "properties",
+            "ini",
+            "fsharp",
+            "kdl",
+            "typst",
+            "nix",
+            "vb",
+            "clojure",
+            "glsl",
+            "pug"
+          ],
+          "remote": false
+        }
+      },
+      {
+        "where": [
+          "editor"
+        ],
+        "command": "format-text",
+        "icon": "winc:format",
+        "when": {
+          "languages": [
+            "ada",
+            "antlr",
+            "apache",
+            "arkts",
+            "asciidoc",
+            "asl",
+            "assembly",
+            "awk",
+            "batch",
+            "caddy",
+            "cangjie",
+            "cmake",
+            "codeowners",
+            "common-lisp",
+            "csv",
+            "cue",
+            "d",
+            "device-tree",
+            "diff",
+            "dotenv",
+            "elixir",
+            "elm",
+            "erlang",
+            "fish",
+            "fortran",
+            "gdscript",
+            "gitattributes",
+            "gleam",
+            "groovy",
+            "haskell",
+            "hcl",
+            "hlsl",
+            "http",
+            "ignore",
+            "jai",
+            "jq",
+            "julia",
+            "justfile",
+            "lean",
+            "llvm",
+            "log",
+            "makefile",
+            "matlab",
+            "mermaid",
+            "meson",
+            "moonbit",
+            "nim",
+            "nushell",
+            "ocaml",
+            "odin",
+            "pascal",
+            "perl",
+            "powershell",
+            "prolog",
+            "r",
+            "restructuredtext",
+            "scala",
+            "scheme",
+            "sparql",
+            "tcl",
+            "thrift",
+            "tsv",
+            "vala",
+            "vhdl",
+            "vim",
+            "wat",
+            "wgsl"
+          ],
+          "remote": false,
+          "settings": {
+            "basic": true
+          }
+        }
+      },
+      {
+        "where": [
+          "editor"
+        ],
+        "command": "fix-document",
+        "icon": "winc:lint",
+        "when": {
+          "languages": [
+            "javascript",
+            "typescript",
+            "tsx",
+            "angular",
+            "vue",
+            "html",
+            "handlebars",
+            "css",
+            "scss",
+            "less",
+            "json",
+            "markdown",
+            "mdx",
+            "yaml",
+            "graphql",
+            "xml",
+            "svg",
+            "sql",
+            "java",
+            "wxml",
+            "wxs",
+            "wxss",
+            "astro",
+            "svelte",
+            "php",
+            "liquid",
+            "jinja",
+            "nunjucks",
+            "nginx",
+            "latex",
+            "solidity",
+            "prisma",
+            "sass",
+            "toml",
+            "python",
+            "go",
+            "shell",
+            "lua",
+            "zig",
+            "dart",
+            "kotlin",
+            "ruby",
+            "rust",
+            "swift",
+            "c",
+            "cpp",
+            "objective-c",
+            "objective-cpp",
+            "csharp",
+            "protobuf",
+            "verilog",
+            "dockerfile",
+            "properties",
+            "ini",
+            "fsharp",
+            "kdl",
+            "typst",
+            "nix",
+            "vb",
+            "clojure",
+            "glsl",
+            "pug",
+            "ada",
+            "antlr",
+            "apache",
+            "arkts",
+            "asciidoc",
+            "asl",
+            "assembly",
+            "awk",
+            "batch",
+            "caddy",
+            "cangjie",
+            "cmake",
+            "codeowners",
+            "common-lisp",
+            "csv",
+            "cue",
+            "d",
+            "device-tree",
+            "diff",
+            "dotenv",
+            "elixir",
+            "elm",
+            "erlang",
+            "fish",
+            "fortran",
+            "gdscript",
+            "gitattributes",
+            "gleam",
+            "groovy",
+            "haskell",
+            "hcl",
+            "hlsl",
+            "http",
+            "ignore",
+            "jai",
+            "jq",
+            "julia",
+            "justfile",
+            "lean",
+            "llvm",
+            "log",
+            "makefile",
+            "matlab",
+            "mermaid",
+            "meson",
+            "moonbit",
+            "nim",
+            "nushell",
+            "ocaml",
+            "odin",
+            "pascal",
+            "perl",
+            "powershell",
+            "prolog",
+            "r",
+            "restructuredtext",
+            "scala",
+            "scheme",
+            "sparql",
+            "tcl",
+            "thrift",
+            "tsv",
+            "vala",
+            "vhdl",
+            "vim",
+            "wat",
+            "wgsl"
+          ],
+          "remote": false,
+          "settings": {
+            "fixers": true
+          }
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "where": "statusBar",
+        "command": "format-document",
+        "icon": "winc:format",
+        "title": "%command.format%",
+        "when": {
+          "languages": [
+            "javascript",
+            "typescript",
+            "tsx",
+            "angular",
+            "vue",
+            "html",
+            "handlebars",
+            "css",
+            "scss",
+            "less",
+            "json",
+            "markdown",
+            "mdx",
+            "yaml",
+            "graphql",
+            "xml",
+            "svg",
+            "sql",
+            "java",
+            "wxml",
+            "wxs",
+            "wxss",
+            "astro",
+            "svelte",
+            "php",
+            "liquid",
+            "jinja",
+            "nunjucks",
+            "nginx",
+            "latex",
+            "solidity",
+            "prisma",
+            "sass",
+            "toml",
+            "python",
+            "go",
+            "shell",
+            "lua",
+            "zig",
+            "dart",
+            "kotlin",
+            "ruby",
+            "rust",
+            "swift",
+            "c",
+            "cpp",
+            "objective-c",
+            "objective-cpp",
+            "csharp",
+            "protobuf",
+            "verilog",
+            "dockerfile",
+            "properties",
+            "ini",
+            "fsharp",
+            "kdl",
+            "typst",
+            "nix",
+            "vb",
+            "clojure",
+            "glsl",
+            "pug"
+          ],
+          "remote": false
+        }
+      },
+      {
+        "where": "statusBar",
+        "command": "format-text",
+        "icon": "winc:format",
+        "title": "%command.text%",
+        "when": {
+          "languages": [
+            "ada",
+            "antlr",
+            "apache",
+            "arkts",
+            "asciidoc",
+            "asl",
+            "assembly",
+            "awk",
+            "batch",
+            "caddy",
+            "cangjie",
+            "cmake",
+            "codeowners",
+            "common-lisp",
+            "csv",
+            "cue",
+            "d",
+            "device-tree",
+            "diff",
+            "dotenv",
+            "elixir",
+            "elm",
+            "erlang",
+            "fish",
+            "fortran",
+            "gdscript",
+            "gitattributes",
+            "gleam",
+            "groovy",
+            "haskell",
+            "hcl",
+            "hlsl",
+            "http",
+            "ignore",
+            "jai",
+            "jq",
+            "julia",
+            "justfile",
+            "lean",
+            "llvm",
+            "log",
+            "makefile",
+            "matlab",
+            "mermaid",
+            "meson",
+            "moonbit",
+            "nim",
+            "nushell",
+            "ocaml",
+            "odin",
+            "pascal",
+            "perl",
+            "powershell",
+            "prolog",
+            "r",
+            "restructuredtext",
+            "scala",
+            "scheme",
+            "sparql",
+            "tcl",
+            "thrift",
+            "tsv",
+            "vala",
+            "vhdl",
+            "vim",
+            "wat",
+            "wgsl"
+          ],
+          "remote": false,
+          "settings": {
+            "basic": true
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# The registry verifies the exact bytes of the files under this directory.
+plugins/formatter/** -text linguist-generated=true
+*.wasm binary
+*.br binary
+*.jar binary
