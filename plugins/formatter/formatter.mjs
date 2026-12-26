@@ -328,7 +328,7 @@ async function formatCode(source, file, language, opts) {
     case "properties":
       return formatProperties(source);
     case "sql":
-      return (await import("./engines/sql-FDF6MHUG.mjs")).formatSql(source, file, opts);
+      return (await import("./engines/sql-KAY4YJQQ.mjs")).formatSql(source, file, opts);
     default: {
       const web = await import("./engines/web-U4PLVV7K.mjs");
       if (language === "json" && /\.(jsonl|ndjson)$/i.test(name)) return web.formatJsonLines(source);
@@ -433,7 +433,11 @@ async function main() {
   const normalized = output.replace(/\r\n|\r|\n/g, eol);
   if (language === "yaml") {
     const keep = /(?:^|\s)[|>](?:[1-9]?\+|\+[1-9]?)(?=\s|$)/.test(source);
-    if (keep && !/[\r\n]$/.test(source)) return bom + normalized.replace(/[\r\n]+$/, "");
+    if (keep && !/[\r\n]$/.test(source)) {
+      const tailBreaks = (text) => text.slice(text.trimEnd().length).match(/\r\n?|\n/g)?.length ?? 0;
+      if (normalized.endsWith(eol) && tailBreaks(normalized) > tailBreaks(source))
+        return bom + normalized.slice(0, -eol.length);
+    }
     return bom + normalized;
   }
   return bom + normalized.replace(/[\r\n]+$/, "") + eol;

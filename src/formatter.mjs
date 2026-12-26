@@ -111,7 +111,12 @@ async function main() {
   // YAML keep-chomping scalars (|+ and >+) include trailing blank lines in their value.
   if (language === 'yaml') {
     const keep = /(?:^|\s)[|>](?:[1-9]?\+|\+[1-9]?)(?=\s|$)/.test(source)
-    if (keep && !/[\r\n]$/.test(source)) return bom + normalized.replace(/[\r\n]+$/, '')
+    if (keep && !/[\r\n]$/.test(source)) {
+      // Prettier can emit one extra line break for a final indentation-only line.
+      const tailBreaks = (text) => text.slice(text.trimEnd().length).match(/\r\n?|\n/g)?.length ?? 0
+      if (normalized.endsWith(eol) && tailBreaks(normalized) > tailBreaks(source))
+        return bom + normalized.slice(0, -eol.length)
+    }
     return bom + normalized
   }
   return bom + normalized.replace(/[\r\n]+$/, '') + eol

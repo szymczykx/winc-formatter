@@ -392,6 +392,93 @@ test('SQL keeps the original buffer when formatting splits an operator or litera
   assert.match(format('sql', 'query.sql', mysql), /`a` = `b`/)
 })
 
+const mysqlJson = "select\n  id,\n  # customer name\n  data->>'$.name' as name\nfrom t;"
+const tsqlVars = 'select @i from #tmp where @i<@n;'
+const oracleArgs = "select fn(a=>1),N'abc' from dual where id=:name;"
+
+function checkDialect(input, dialect, expected) {
+  const output = format('sql', 'query.sql', input)
+  assert.match(output, expected)
+  assert.equal(output, format('sql', 'query.sql', input, { dialect }))
+  assert.equal(output, format('auto', 'query.sql', input))
+  assert.equal(output, format('auto', 'query.sql', output))
+}
+
+test('MySQL hash comments end before JSON expressions, even without a space after #', () => {
+  checkDialect("select data->>'$.name' from t where id=@id;", 'mysql', /data ->> '\$\.name'[\s\S]*id = @id/)
+  checkDialect(mysqlJson, 'mysql', /# customer name\n\s+data ->> '\$\.name' as name/)
+  checkDialect("select @v, #note :id ::int\ndata->'$.id' from t;", 'mysql', /#note :id ::int\n\s+data -> /)
+})
+
+test('SQL never moves a table or column onto a possible hash comment line', () => {
+  for (const input of [
+    'select * from #note\ncustomers where id=1;',
+    'select id,\n#customer.name\nname from t;',
+  ]) {
+    assert.equal(format('sql', 'query.sql', input), input)
+  }
+  checkDialect("select id,\n#>> comment\ndata->>'$.id' from t;", 'mysql', /#>> comment\n\s+data ->> /)
+})
+
+test('SQL Server comparisons keep variables and temporary table names intact', () => {
+  checkDialect(tsqlVars, 'transactsql', /@i\s+from\s+#tmp\s+where\s+@i < @n/)
+  checkDialect(
+    'select #tmp.id from #tmp join #other on #tmp.id=#other.id;',
+    'transactsql',
+    /#tmp\.id = #other\.id/,
+  )
+  checkDialect(
+    'select @@ROWCOUNT from ##tmp where id=@id;',
+    'transactsql',
+    /@@ROWCOUNT\s+from\s+##tmp\s+where\s+id = @id/,
+  )
+})
+
+test('Oracle bind parameters take priority over named argument arrows', () => {
+  checkDialect("select fn(a=>:name),N'abc' from dual;", 'plsql', /a => :name\),\s+N'abc'/)
+  checkDialect(oracleArgs, 'plsql', /a => 1\),\s+N'abc'\s+from\s+dual\s+where\s+id = :name/)
+})
+
+test('SQL protection rejects damaged comments, variables, table names and literal prefixes', () => {
+  for (const sql of [mysqlJson, tsqlVars, 'select @id;', 'select * from #tmp;', "select N'abc' from dual;"]) {
+    const input = '\uFEFF' + sql.replaceAll('\n', '\r\n') + '\r\n\r\n'
+    assert.equal(format('sql', 'query.sql', input, { dialect: 'postgresql' }), input)
+    assert.equal(format('auto', 'query.pgsql.sql', input), input)
+  }
+  assert.match(
+    format('sql', 'query.pgsql.sql', mysqlJson, { dialect: 'mysql' }),
+    /# customer name\n\s+data ->> /,
+  )
+})
+
+test('SQL compact operators still format placeholders, variables and unary signs', () => {
+  checkDialect('select * from t where a=? and b!=? and c!=-1;', 'sql', /a = \?\s+and b != \?\s+and c != -1/)
+  checkDialect('select * from t where id=@id;', 'transactsql', /id = @id/)
+  checkDialect(
+    'select * from t where a=? and id=@id and b!=-1;',
+    'transactsql',
+    /a = \?\s+and id = @id\s+and b != -1/,
+  )
+})
+
+test('SQL leaves an ambiguous compact <@ intact unless the dialect is known', () => {
+  const sql = 'select x<@y from t;'
+  assert.equal(format('sql', 'query.sql', sql), sql)
+  assert.match(format('sql', 'query.pgsql.sql', sql), /x <@ y/)
+  assert.match(format('sql', 'query.tsql.sql', sql), /x < @y/)
+  checkDialect('select x<@y from t where id=$1;', 'postgresql', /x <@ y/)
+})
+
+test('SQL dialect hints inside comments, strings and dollar bodies stay local', () => {
+  const sql =
+    "select '#x @var :id', /* # tmp @id */ data#>>'{name}', arr <@ other from t -- # @n :bind\nwhere id=1;"
+  checkDialect(sql, 'postgresql', /data #>> '\{name\}',\s+arr <@ other[\s\S]*id = 1/)
+  const body = "$fn$begin -- # :x @var\n return 'abc'; end$fn$"
+  const output = format('auto', 'query.sql', 'select ' + body + ' where x=$1;', { keywords: 'upper' })
+  assert.ok(output.includes(body))
+  assert.match(output, /WHERE\s+x = \$1/)
+})
+
 test('Rust uses the edition supplied by Winc and the shortcut defaults to 2021', () => {
   const modern = 'async fn fetch(){let value=1;}'
   const expected = 'async fn fetch() {\n    let value = 1;\n}\n'
@@ -417,6 +504,23 @@ test('YAML preserves final blank lines in keep-chomping blocks through both comm
     assert.equal(format('yaml', 'sample.yaml', input), expected)
     assert.equal(format('auto', 'sample.yml', input), expected)
     assert.equal(format('yaml', 'sample.yaml', expected), expected)
+  }
+})
+
+test('YAML trailing indentation without a final newline keeps block content and blank lines', () => {
+  for (const [indicator, eol, tail, expected, formatted = indicator] of [
+    ['|+', '\n', '\n  ', '\n'],
+    ['>+', '\r\n', '\r\n\r\n  ', '\r\n\r\n'],
+    ['|2+', '\n', '\n  \n  ', '\n\n'],
+    ['>+2', '\n', '\n\n ', '\n\n', '>2+'],
+    ['|+', '\n', '\n    ', '\n    '],
+  ]) {
+    const block = 'body: ' + indicator + eol + '  text'
+    const source = '\uFEFFkey:    1' + eol + block + tail
+    const output = '\uFEFFkey: 1' + eol + 'body: ' + formatted + eol + '  text' + expected
+    assert.equal(format('yaml', 'sample.yaml', source), output)
+    assert.equal(format('auto', 'sample.yml', source), output)
+    assert.equal(format('yaml', 'sample.yaml', output), output)
   }
 })
 

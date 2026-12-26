@@ -11,7 +11,7 @@
 | 版本 | 安装方法 | 所需程序与权限 |
 | --- | --- | --- |
 | 社区版 | 在「浏览」中搜索 Winc Formatter。找不到时，在「添加插件 → 从 Git 地址安装」输入下方仓库地址 | 安装 [Node.js](https://nodejs.org/) 24.15 或更高版本，允许启动 `node` |
-| 内置运行环境版 | 从 [GitHub Releases](https://github.com/szymczykx/winc-formatter/releases) 下载 `iks.formatter-0.2.2.zip`，在「添加插件」中选择该 ZIP | 仅适用于 Apple 芯片 Mac。允许 macOS 自带的 `env` 启动包内 Node.js |
+| 内置运行环境版 | 从 [GitHub Releases](https://github.com/szymczykx/winc-formatter/releases) 下载 `iks.formatter-0.2.3.zip`，在「添加插件」中选择该 ZIP | 仅适用于 Apple 芯片 Mac。允许 macOS 自带的 `env` 启动包内 Node.js |
 
 ```text
 https://github.com/szymczykx/winc-formatter.git
@@ -77,7 +77,7 @@ https://github.com/szymczykx/winc-formatter.git
 在「设置 → 插件 → Winc Formatter」修改。通用缩进默认 2 空格，建议行宽默认 120。部分引擎有自己的固定样式。JavaScript 默认双引号和分号。
 
 - **项目规则**　默认关闭「信任并使用项目 Prettier 配置」。开启后会读取 Prettier 配置和 `.editorconfig`，并可能在本机执行项目脚本和第三方扩展。仅在信任的项目中开启。无论开关状态如何，插件都遵循从文件目录到 Git 根目录之间最近的 `.prettierignore`。
-- **SQL 方言**　默认自动判断文件名和常用语法。可识别 PostgreSQL 美元引号、类型转换、位置参数、`->>`、`=>` 和 `E'…'` 等写法。保留美元引号内的正文。若检测到运算符或受保护的字面量被拆分或改写，整份文档保持原样。混合方言或模板 SQL 可能需要手选方言。
+- **SQL 方言**　优先使用手选方言。自动模式先看文件名（如 `query.mysql.sql`、`query.tsql.sql`、`query.oracle.sql`、`query.pgsql.sql`），再看语法。遇到 `->>`、`=>` 等共用运算符时，会结合 MySQL 的 `#` 注释、SQL Server 的变量和临时表、Oracle 的绑定参数判断。保留 PostgreSQL 美元引号内的正文。仅凭 `x<@y` 无法区分包含运算和变量比较，此时保留原文，可手选方言。若检测到注释、运算符、变量或带前缀的字符串等被破坏，整份文档保持原样。
 - **基础排版**　默认关闭。只有 `.editorconfig` 明确要求时才会去掉行尾空格。补丁上下文、表格字段和 Makefile 制表符可能有意义，启用前请核对项目规则。
 - **修复工具**　默认关闭。启用后为所有已列类型修复重复 UTF-8 BOM 和混用的换行。JS、TS、TSX、CSS 另用 Biome 的安全修复，Python 仅处理多重导入、冗余分号和无占位符的 f 字符串。修复可能改变代码，建议先按 ⌃⌥⇧F 检查结果。启用后插件会接管受支持语言的自动修复工具。Winc 显式指定的修复命令仍优先，⌃⌥⇧F 始终直接调用插件。
 
