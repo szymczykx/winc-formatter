@@ -2437,7 +2437,7 @@ async function loadConfigFromPackageYaml(file) {
 async function loadYaml(file) {
   const content = await read_file_default(file);
   if (!parseYaml) {
-    ({ __parsePrettierYamlConfig: parseYaml } = await import("./yaml-LC5232CJ.mjs"));
+    ({ __parsePrettierYamlConfig: parseYaml } = await import("./yaml-JEXBQURN.mjs"));
   }
   try {
     return parseYaml(content);
@@ -12957,7 +12957,7 @@ var init_prettier = __esm({
           },
           {
             name: "yaml",
-            load: () => import("./yaml-LC5232CJ.mjs"),
+            load: () => import("./yaml-JEXBQURN.mjs"),
             options: options_default6,
             languages: languages_evaluate_default8,
             parsers: ["yaml"],

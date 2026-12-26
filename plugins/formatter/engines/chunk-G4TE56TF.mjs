@@ -689,7 +689,7 @@ var require_prettier = __commonJS({
         version_evaluate_default = "3.10.3";
       }
     });
-    var prettierPromise = import("./prettier-FGHYEULK.mjs");
+    var prettierPromise = import("./prettier-TAIABY5X.mjs");
     var functionNames = [
       "formatWithCursor",
       "format",

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { detect } from './languages.mjs'
 import { formatCode } from './engines.mjs'
+import { normalizeDocument, preserveDocument, contentPreserved } from './output.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 
@@ -102,24 +103,21 @@ async function main() {
   if (source.includes('\0')) throw new Error('文档包含二进制内容，已保留原文。')
   const file = resolve(opts.file)
   const language = opts.language === 'auto' ? detect(file) : opts.language
+  // The fixer removes duplicate BOMs. Classify that same text so a second
+  // BOM cannot make ordinary PHP look like output preceding the opening tag.
+  const content = opts.task === 'fix' ? source.replace(/^\uFEFF+/, '') : source
+  if (preserveDocument(content, language, opts.task, file)) return input
   const output = await format(source, file, language, opts)
   if (typeof output !== 'string' || !output.trim()) throw new Error('格式化结果为空，已保留原文。')
   if (output === source) return input
-  if (opts.task !== 'format') return bom + output
-  const eol = source.match(/\r\n|\n|\r/)?.[0] ?? '\n'
-  const normalized = output.replace(/\r\n|\r|\n/g, eol)
-  // YAML keep-chomping scalars (|+ and >+) include trailing blank lines in their value.
-  if (language === 'yaml') {
-    const keep = /(?:^|\s)[|>](?:[1-9]?\+|\+[1-9]?)(?=\s|$)/.test(source)
-    if (keep && !/[\r\n]$/.test(source)) {
-      // Prettier can emit one extra line break for a final indentation-only line.
-      const tailBreaks = (text) => text.slice(text.trimEnd().length).match(/\r\n?|\n/g)?.length ?? 0
-      if (normalized.endsWith(eol) && tailBreaks(normalized) > tailBreaks(source))
-        return bom + normalized.slice(0, -eol.length)
-    }
-    return bom + normalized
+  if (language === 'sql' && opts.task !== 'text') {
+    if (opts.task === 'fix' && !(await import('./sql.mjs')).safeSqlLineEndings(content, output)) return input
+    return bom + output
   }
-  return bom + normalized.replace(/[\r\n]+$/, '') + eol
+  if (opts.task !== 'format') return bom + output
+  if (language === 'yaml') return bom + (await import('./yaml.mjs')).finishYaml(source, output)
+  const result = normalizeDocument(source, output)
+  return (await contentPreserved(source, result, language)) ? bom + result : input
 }
 
 // Winc treats stdout as the complete replacement. Do not emit logs or partial results there.

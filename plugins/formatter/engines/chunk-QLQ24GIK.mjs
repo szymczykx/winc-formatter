@@ -4842,12 +4842,13 @@ ${n.comment}` : n.comment;
     dl = ro.parse;
   }
 });
-init_yaml();
+
 export {
-  dl as __parsePrettierYamlConfig,
-  Po as default,
-  Br as languages,
-  Rr as options,
-  tr as parsers,
-  hl as printers
+  Po,
+  Br,
+  Rr,
+  tr,
+  hl,
+  dl,
+  init_yaml
 };

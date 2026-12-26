@@ -86,7 +86,12 @@ export async function formatWeb(source, file, language, opts) {
   if (plugins[parser]) names.unshift(plugins[parser][0])
   if (parser === 'vue' && /<template\b[^>]*\blang=["']pug["']/.test(source))
     names.unshift('@prettier/plugin-pug')
-  return prettier.format(source, {
+  // A tag called html, css or gql may read raw text. Keep Markdown
+  // examples as written while formatting the surrounding prose.
+  const keepEmbeddedText =
+    language === 'markdown' ||
+    (['javascript', 'typescript', 'tsx', 'wxs'].includes(language) && source.includes('`'))
+  const options = {
     parser,
     tabWidth: opts.indent,
     useTabs: false,
@@ -96,9 +101,18 @@ export async function formatWeb(source, file, language, opts) {
     endOfLine: 'auto',
     ...(parser === 'xml' ? { xmlWhitespaceSensitivity: opts.xmlWhitespace } : {}),
     ...config,
+    ...(keepEmbeddedText ? { embeddedLanguageFormatting: 'off' } : {}),
     filepath: file,
     plugins: await loadPlugins(names, file),
-  })
+  }
+  const output = await prettier.format(source, options)
+  // Prettier sometimes splits a closing tag between adjacent Angular spans,
+  // then joins it on the next save. Accept only a stable layout in that case.
+  if (parser === 'angular' && /<\/[\w:.-]+\s*[\r\n]\s*>/.test(output)) {
+    const next = await prettier.format(output, options)
+    if (next !== output) return (await prettier.format(next, options)) === next ? next : source
+  }
+  return output
 }
 
 // Preserve duplicate keys, escape sequences and numbers outside JavaScript's safe range.

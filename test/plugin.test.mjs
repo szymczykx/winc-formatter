@@ -365,7 +365,6 @@ test('PostgreSQL operators and escape literals independently select the dialect'
   for (const [expr, expected] of [
     ["data->>'name'", "data ->> 'name'"],
     ["data->'key'", "data -> 'key'"],
-    ["data#>>'{a,b}'", "data #>> '{a,b}'"],
     ['fn(a=>1)', 'a => 1'],
     [String.raw`E'a\nb'`, String.raw`E'a\nb'`],
     [String.raw`e'it\'s here'`, String.raw`e'it\'s here'`],
@@ -471,12 +470,175 @@ test('SQL leaves an ambiguous compact <@ intact unless the dialect is known', ()
 
 test('SQL dialect hints inside comments, strings and dollar bodies stay local', () => {
   const sql =
-    "select '#x @var :id', /* # tmp @id */ data#>>'{name}', arr <@ other from t -- # @n :bind\nwhere id=1;"
+    "select '#x @var :id'::text, /* # tmp @id */ data#>>'{name}', arr <@ other from t -- # @n :bind\nwhere id=1;"
   checkDialect(sql, 'postgresql', /data #>> '\{name\}',\s+arr <@ other[\s\S]*id = 1/)
   const body = "$fn$begin -- # :x @var\n return 'abc'; end$fn$"
   const output = format('auto', 'query.sql', 'select ' + body + ' where x=$1;', { keywords: 'upper' })
   assert.ok(output.includes(body))
   assert.match(output, /WHERE\s+x = \$1/)
+})
+
+test('SQL inline hash operators cannot move later expressions into MySQL comments', () => {
+  for (const operator of ['#>', '#>>', '#-', '#=']) {
+    const prose = 'select amount ' + operator + ' comment where foo=1\n - discount AS net from orders;'
+    assert.equal(format('sql', 'order.sql', prose), prose)
+    const input = 'select amount ' + operator + ' discount\n - discount AS net from orders;'
+    for (const [language, file, settings] of [
+      ['sql', 'order.sql', {}],
+      ['auto', 'order.mysql.sql', {}],
+      ['sql', 'order.sql', { dialect: 'mysql' }],
+      ['auto', 'order.pgsql.sql', {}],
+    ]) {
+      const output = format(language, file, input, settings)
+      assert.ok(output.includes(operator + ' discount\n'), output)
+      assert.match(output, /\n\s*-\s*discount AS net/i)
+      assert.equal(output, format(language, file, output, settings))
+    }
+  }
+})
+
+test('PostgreSQL hash paths require evidence before the hash or an explicit dialect', () => {
+  const query = "select data#>>'{a,b}' from demo where n=-1;"
+  checkUnchanged('sql', 'query.sql', query)
+  const expected = format('sql', 'query.sql', query, { dialect: 'postgresql' })
+  assert.match(expected, /data #>> '\{a,b\}'[\s\S]*n = -1/)
+  assert.equal(format('auto', 'query.pgsql.sql', query), expected)
+  assert.equal(format('sql', 'query.pgsql.sql', expected), expected)
+  checkDialect(
+    "select data::jsonb#>>'{a,b}' from demo where n=-1;",
+    'postgresql',
+    /#>> '\{a,b\}'[\s\S]*n = -1/,
+  )
+  for (const lhs of ['1 as id', 'true', 'current_date', 'alias', '1 as label']) {
+    for (const tail of ['', '\nlimit 1;', '\n;']) {
+      const input = 'select ' + lhs + "#>>'{a}' from t where 1=0" + tail
+      checkUnchanged('sql', 'query.sql', input)
+    }
+  }
+  checkUnchanged('sql', 'a.sql', "select 1::int; select true#>>'{a}' from t where 1=0;")
+  checkUnchanged('sql', 'a.sql', "select '::jsonb', true#>>'{a}' from t where 1=0;")
+})
+
+test('SQL cannot promote possible MySQL comment text to an executable clause', () => {
+  for (const [prefix, comment, suffix] of [
+    ['select 1 ', "#> '{a}' where 1=0", ';'],
+    ['select 1 ', '#> WHERE name=:name', ';'],
+    ['select 1 ', "#>> '{a}' union select 2", ';'],
+    ['select 1 ', "#- '{a}' limit 0", ';'],
+    ['select 1 ', "#= '{a}' from t", ';'],
+    ['select id', "#>>'{a}' from t where 1=0", 'from orders;'],
+    ['select id from customers', "#>'{a}' from t where x=1", ';'],
+    ['select * from ', '#note where x=1', 'customers;'],
+    ['select @id from ', '#foo where id=1', 'customers;'],
+    ['select 1 ', "#> '{a}' union select 2", ''],
+  ]) {
+    const input = prefix + comment + '\n' + suffix
+    checkUnchanged('sql', 'orders.sql', input)
+    const upper = format('auto', 'orders.sql', input, { keywords: 'upper' })
+    assert.ok(upper.includes(comment + '\n'), upper)
+    const explicit = format('sql', 'orders.mysql.sql', input)
+    assert.ok(explicit.includes(comment + '\n'), explicit)
+    assert.equal(explicit, format('auto', 'orders.mysql.sql', explicit))
+  }
+  const table = 'select * from #tmp where id=1\nand code=2;'
+  assert.match(format('sql', 'a.tsql.sql', table), /#tmp\s+where\s+id = 1\s+and code = 2/)
+  const path = "select payload #> '{x}' from t where id=1;"
+  assert.match(format('sql', 'a.pgsql.sql', path), /payload #> '\{x\}'\s+from\s+t\s+where\s+id = 1/)
+})
+
+test('Keyword casing keeps ClickHouse columns and table identifiers intact', () => {
+  for (const [keywords, input, expected] of [
+    [
+      'upper',
+      "select name, database from system.tables where name='users';",
+      /name,\s+database\s+from\s+system.tables\s+where\s+name = 'users'/,
+    ],
+    [
+      'lower',
+      'SELECT N, NAME, DATA FROM Test WHERE NAME=1;',
+      /N,\s+NAME,\s+DATA\s+FROM\s+Test\s+WHERE\s+NAME = 1/,
+    ],
+  ]) {
+    const output = format('sql', 'a.sql', input, { dialect: 'clickhouse', keywords })
+    assert.match(output, expected)
+    assert.equal(format('auto', 'a.clickhouse.sql', input, { keywords }), output)
+    assert.equal(format('sql', 'a.clickhouse.sql', output, { keywords }), output)
+  }
+  const query = 'select name, data from t where name=1;'
+  assert.match(format('auto', 'a.oracle.sql', query, { keywords: 'upper' }), /name,\s+data[\s\S]*name = 1;/)
+  assert.match(
+    format('auto', 'a.sql', 'select x from t where id=1;', { keywords: 'upper' }),
+    /SELECT\s+x\s+FROM\s+t\s+WHERE\s+id = 1;/,
+  )
+})
+
+test('SQL preserves newlines between adjacent string literals, including explicit PostgreSQL', () => {
+  for (const input of ["select 'foo'\n'bar'::text;", "select E'a'\r\n'b'\r\n'c';", "select 'a'\n'b';"]) {
+    assert.equal(format('sql', 'query.sql', input), input)
+    assert.equal(format('auto', 'query.pgsql.sql', input), input)
+    assert.equal(format('sql', 'query.sql', input, { dialect: 'postgresql' }), input)
+  }
+})
+
+test('SQLite keeps numbered, positional and named parameters bound in order', () => {
+  checkDialect('select ?2, ?1;', 'sqlite', /\?2,\s+\?1/)
+  checkDialect('select * from t where id=? and col=:v;', 'sqlite', /id = \?\s+and col = :v/)
+  checkDialect('select ?2, :v, @name, $id, ?1;', 'sqlite', /\?2,\s+:v,\s+@name,\s+\$id,\s+\?1/)
+  checkDialect('select * from t where id=?12 and col=:v;', 'sqlite', /id = \?12\s+and col = :v/)
+  const source = '\uFEFFselect ?2, ?1;\r\n\r\n'
+  assert.equal(format('sql', 'query.sql', source, { dialect: 'sql' }), source)
+  assert.equal(format('auto', 'query.pgsql.sql', source), source)
+})
+
+test('SQLite read-only fixtures preserve actual bindings and literal bytes', async () => {
+  const { DatabaseSync } = await import('node:sqlite')
+  const db = new DatabaseSync(':memory:')
+  try {
+    for (const [input, params] of [
+      ['select ?2 as b, ?1 as a;', [{ '?1': 11, '?2': 22 }]],
+      ['select ? as a, :v as b;', [{ ':v': 22 }, 11]],
+      ["select 1,\r\n 'a\nb' as body;", []],
+      ["select hex('line1\r\nline2') as data,\n 1;", []],
+    ]) {
+      const expected = db.prepare(input).get(...params)
+      for (const name of ['sample.sql', 'sample.sqlite.sql']) {
+        const output = format('auto', name, input)
+        assert.deepEqual(db.prepare(output).get(...params), expected)
+      }
+    }
+  } finally {
+    db.close()
+  }
+})
+
+test('SQL checks final line endings in quoted text, comments and dollar bodies', () => {
+  for (const input of [
+    "select 1,\r\n 'a\nb';",
+    "select 1,\n 'a\r\nb';",
+    'select 1,\r\n "a\nb";',
+    'select 1;\n/* a\r\nb */ select 2;',
+    'select 1;\r\nDO $$\nBEGIN\nEND $$;',
+    'select 1;\nDO $body$\r\nBEGIN\r\nEND $body$;',
+  ]) {
+    const source = '\uFEFF' + input
+    assert.equal(format('sql', 'query.sql', source), source)
+    assert.equal(format('auto', 'query.sql', source), source)
+    assert.equal(format('auto', 'query.sql', source, { fixers: true }, 'fix'), source)
+  }
+  const safe = format('sql', 'query.sql', 'select 1,\r\n2\nfrom t where id=1;')
+  assert.match(safe, /id = 1;\r\n$/)
+  assert.doesNotMatch(safe, /(?<!\r)\n/)
+})
+
+test('SQL menu dialects preserve comments, quoted clues and statement boundaries', () => {
+  const source = "select 'x--:n #tmp' as label, 1 as n /* ?2 */ from t where id=1; -- note"
+  for (const dialect of plugin.settings.find((s) => s.key === 'dialect').options) {
+    if (dialect === 'auto') continue
+    const output = format('sql', 'sample.sql', source, { dialect })
+    assert.match(output, /'x--:n #tmp'[\s\S]*\/\* \?2 \*\/[\s\S]*id = 1;\s*-- note/, dialect)
+    assert.equal(format('auto', 'sample.' + dialect + '.sql', source), output, dialect)
+    assert.equal(format('sql', 'sample.sql', output, { dialect }), output, dialect)
+  }
 })
 
 test('Rust uses the edition supplied by Winc and the shortcut defaults to 2021', () => {
@@ -522,6 +684,251 @@ test('YAML trailing indentation without a final newline keeps block content and 
     assert.equal(format('auto', 'sample.yml', source), output)
     assert.equal(format('yaml', 'sample.yaml', output), output)
   }
+})
+
+test('YAML terminal literal and folded blocks respect a missing final newline', () => {
+  for (const style of ['|', '>', '|2', '>2', '|-', '>-', '|+', '>+']) {
+    const eol = style.startsWith('|') ? '\n' : '\r\n'
+    const last = 'body: ' + style + ' # value' + eol + '  text'
+    const source = 'key:    1' + eol + last
+    const expected = 'key: 1' + eol + last
+    assert.equal(format('yaml', 'sample.yaml', source), expected)
+    assert.equal(format('auto', 'sample.yml', source), expected)
+    assert.equal(format('yaml', 'sample.yaml', expected), expected)
+  }
+  assert.equal(format('auto', 'sample.yaml', 'body: |\n  text'), 'body: |\n  text')
+  assert.equal(format('auto', 'sample.yaml', 'key:   1\n# |+'), 'key: 1\n# |+\n')
+  assert.equal(format('auto', 'sample.yaml', 'body: |+\n  text\nkey:   1'), 'body: |+\n  text\nkey: 1\n')
+})
+
+test('Mixed line endings inside multiline content survive dedicated formatters', () => {
+  for (const [file, source] of [
+    ['a.js', 'const x=1;\r\nconst s = `a\nb`;'],
+    ['a.rs', 'const N:u8=1;\r\nconst S:&str=r#"a\nb"#;'],
+    ['a.py', 'n=1\r\nx="""a\nb"""'],
+    ['a.sh', "v=1\r\ncat <<'EOF'\na\nb\nEOF\n"],
+    ['a.lua', 'local n=1\r\nlocal x=[[a\nb]]'],
+    ['a.xml', '<doc>\r\n<val><![CDATA[a\nb]]></val>\n</doc>'],
+    ['a.md', 'A\r\n\n```text\na\nb\n```\n'],
+  ]) {
+    assert.equal(format('auto', file, source), source, file)
+  }
+})
+
+function checkUnchanged(language, file, input) {
+  assert.equal(format(language, file, input), input, file)
+  assert.equal(format('auto', file, input), input, file)
+}
+
+test('Embedded Ruby DATA and PHP output keep their exact bytes and EOF', () => {
+  checkUnchanged('ruby', 'data.rb', 'print( DATA.read )\n__END__\nabc\n\n\n')
+  checkUnchanged('ruby', 'data.rb', 'print DATA.read\r\n__END__\r\nabc')
+  checkUnchanged('php', 'data.php', '<?php $i=1; __halt_compiler();ABC')
+  checkUnchanged('php', 'data.php', '<?php $i=1; __halt_compiler /* payload */ ();ABC')
+  checkUnchanged('php', 'data.php', '<?php $i=1; __halt_compiler();\nABC\n\n\n')
+  checkUnchanged('php', 'output.php', '<?php $i=1;?>Hi!')
+  checkUnchanged('php', 'output.php', 'Template text only!')
+  const php = '<?php $i=1;\r\n__halt_compiler();ABC\n\n'
+  assert.equal(format('php', 'data.php', php, { fixers: true }, 'fix'), php)
+  assert.equal(format('auto', 'data.php', php, { fixers: true }, 'fix'), php)
+})
+
+test('PHP fixes remove duplicate BOMs before code and preserve embedded payloads', () => {
+  const bom = '\uFEFF'
+  for (const language of ['php', 'auto']) {
+    const fix = (text) => format(language, 'a.php', text, { fixers: true }, 'fix')
+    for (const prefix of [bom, bom.repeat(2), bom.repeat(3)]) {
+      const php = prefix + '<?php\n$a=1;\r\n'
+      const output = fix(php)
+      assert.equal(output, bom + '<?php\n$a=1;\n')
+      assert.equal(fix(output), output)
+    }
+    for (const source of [
+      '<?php\n__halt_compiler();ABC\r\n',
+      '<?php\n$a=1;?>Hi!\r\n',
+      'template\n<?php echo 1;\r\n',
+    ]) {
+      const input = bom.repeat(2) + source
+      assert.equal(fix(input), input)
+    }
+  }
+})
+
+test('Shell quoted values and here-documents preserve CR and CRLF bytes', () => {
+  checkUnchanged('shell', 'a.sh', "if true;then\nprintf '%s' 'a\r\nb'\nfi\n")
+  checkUnchanged('shell', 'a.sh', "v=1\nprintf    '%s' 'a\rb'\n")
+  checkUnchanged('shell', 'a.sh', "if true;then\ncat <<'EOF'\na\r\nb\nEOF\nfi\n")
+})
+
+test('Quoted Sass values, Python docstrings and INI multiline values preserve spaces', () => {
+  checkUnchanged('sass', 'a.sass', 'p::before\n    content: "a:  b  c"\n    font-family: "A  B"\n')
+  for (const quote of ['"', '"""', "'''"]) {
+    checkUnchanged(
+      'python',
+      'a.py',
+      'def doc():\n    ' + quote + '  hello   world   ' + quote + '\n    return 1\n',
+    )
+  }
+  for (const name of ['scene.tscn', 'label.tres', 'project.godot']) {
+    checkUnchanged(
+      'ini',
+      name,
+      '[gd_scene format=3]\n\n[node name="Label" type="Label"]\ntext = "Hello\nfoo=bar\nWorld"\n',
+    )
+  }
+  checkUnchanged('ini', 'env.conf', 'APP_NAME=demo\nPORT=8888')
+  assert.match(format('ini', 'env.conf', '[app]\nPORT=8888'), /PORT = 8888/)
+})
+
+test('CSV and TSV quoted multiline records survive text formatting and line-ending repair', () => {
+  for (const [lang, sep] of [
+    ['csv', ','],
+    ['tsv', '\t'],
+  ]) {
+    const file = 'data.' + lang
+    const source = 'id' + sep + 'data\r\n1' + sep + '"a ""quote""\nb"\r\n'
+    assert.equal(format(lang, file, source, { basic: true }), source)
+    assert.equal(format('auto', file, source, { basic: true }, 'text'), source)
+    assert.equal(format(lang, file, source, { fixers: true }, 'fix'), source)
+  }
+})
+
+test('SVG, JSX, WXML and MDX preserve whitespace in rendered text', () => {
+  for (const tag of ['text', 'textPath']) {
+    const body = '<' + tag + '><tspan>A</tspan><tspan>B</tspan></' + tag + '>'
+    assert.ok(format('auto', 'a.svg', '<svg>' + body + '</svg>').includes(body))
+    assert.ok(format('svg', 'a.svg', '<svg>' + body + '</svg>').includes(body))
+  }
+  checkUnchanged('javascript', 'a.jsx', 'const M=()=> <pre>A    B</pre>')
+  checkUnchanged('tsx', 'a.tsx', 'const M=()=> <span>A    B</span>')
+  checkUnchanged('javascript', 'a.jsx', 'const M=()=> <span>{foo}A    B</span>')
+  checkUnchanged('tsx', 'a.tsx', 'const M=()=> <span>\n  A    B\n</span>')
+  checkUnchanged('mdx', 'a.mdx', '<Foo>{bar}hello    world</Foo>')
+  checkUnchanged('mdx', 'a.mdx', '<pre>a  b\n  c</pre>')
+  checkUnchanged('wxml', 'a.wxml', '<text space="nbsp">A    B</text>')
+})
+
+test('Markdown fences and raw template blocks preserve fixed-width data', () => {
+  for (const marker of ['```', '~~~']) {
+    for (const label of ['', 'text', 'diff', 'patch', 'text title="data.txt"', 'DIFF {1,3}']) {
+      const source = marker + label + '\nA  \nB    \n' + marker + '\n'
+      assert.ok(format('auto', 'a.md', source).includes('\nA  \nB    \n'))
+    }
+  }
+  for (const file of ['a.jinja', 'a.njk', 'a.liquid']) {
+    const raw = '{% raw %}\n  a     b  \n\n   c\n{% endraw %}'
+    assert.ok(format('auto', file, raw).includes(raw))
+  }
+})
+
+test('Markdown and MDX protect code in lists, quoted blocks and arbitrary fences', () => {
+  for (const [language, file] of [
+    ['markdown', 'a.md'],
+    ['mdx', 'a.mdx'],
+  ]) {
+    for (const source of [
+      '- ```text\n  A  \n  B   \n  ```\n',
+      '> ~~~unknown\n> A  \n> ~~~\n',
+      '```{.text}\nA  \nB   \n```\n',
+      '```text{1,2}\nA  \nB   \n```\n',
+      "```bash\ncat <<'EOF'\nx  \n  y\nEOF\n```\n",
+      '```python\na = """x  \n  y"""\n```\n',
+      '```js\nconst html=s=>s[0]; console.log(html`<b>A    B</b>`);\n```\n',
+      '    cat hello   \n    x  \n',
+    ]) {
+      const output = format(language, file, source)
+      assert.equal(output, source, file + ' ' + JSON.stringify(source))
+      assert.equal(format('auto', file, source), output)
+    }
+  }
+  const example = '```js\nlet answer=  42;\n```\n'
+  assert.equal(format('auto', 'a.md', '-   item\n\n' + example), '- item\n\n' + example)
+})
+
+test('Handlebars protects preformatted content and script data', () => {
+  checkUnchanged('handlebars', 'card.hbs', '<textarea>A    B</textarea>')
+  checkUnchanged('handlebars', 'card.hbs', '<script type="application/octet-stream">A    B  \n   C</script>')
+})
+
+test('C family stringification macros preserve argument spacing, including continuations', () => {
+  for (const [language, file] of [
+    ['c', 'a.c'],
+    ['cpp', 'a.cpp'],
+    ['objective-c', 'a.m'],
+    ['objective-cpp', 'a.mm'],
+  ]) {
+    checkUnchanged(language, file, '#define S(x) #x\nconst char *msg=S(a+b);\n')
+    checkUnchanged(language, file, '#define S(x) #/**/x\nconst char *msg=S(a+b);\n')
+  }
+  checkUnchanged('c', 'a.c', '#/**/define S(x) /*a*/ # /*b*/ x\nconst char *msg=S(a+b);\n')
+  checkUnchanged('c', 'a.c', '%:define S(x) %:x\nconst char *msg=S(a+b);\n')
+  checkUnchanged('c', 'a.c', '#define S(x) ' + '\\' + '\n  # x\nconst char *msg=S(a+b);\n')
+})
+
+test('JavaScript family tagged templates keep literal bytes without disabling ordinary formatting', () => {
+  for (const [language, file] of [
+    ['javascript', 'a.js'],
+    ['typescript', 'a.ts'],
+    ['tsx', 'a.tsx'],
+    ['wxs', 'a.wxs'],
+  ]) {
+    for (const [tag, text] of [
+      ['html', '<p>A    B</p>'],
+      ['css', 'p{color:red}'],
+      ['gql', 'query Test{ id }'],
+    ]) {
+      const literal = tag + '`' + text + '`'
+      const source = 'const ' + tag + '=s=>s[0];console.log(' + literal + ');'
+      const output = format(language, file, source)
+      assert.ok(output.includes(literal), output)
+      assert.match(output, / = /)
+      assert.equal(output, format('auto', file, source))
+      assert.equal(output, format('auto', file, output))
+    }
+  }
+})
+
+test('Component scripts preserve template literals and plain data blocks', () => {
+  const literal = 'html`<p>A   B</p>`'
+  const script = 'const html=(s)=>s[0]; let t=' + literal
+  for (const type of ['html', 'svelte', 'vue', 'astro']) {
+    const source =
+      type === 'astro' ? '---\n' + script + '\n---\n<p>{t}</p>' : '<script>' + script + '</script>'
+    const output = format(type, 'a.' + type, source)
+    assert.ok(output.includes(literal), output)
+    assert.equal(format('auto', 'a.' + type, source), output)
+    assert.equal(format('auto', 'a.' + type, output), output)
+  }
+  checkUnchanged('html', 'a.html', '<script type="text/plain">A     B</script>')
+})
+
+test('HTML data scripts preserve bytes for unknown MIME types while modules still format', () => {
+  for (const attrs of [
+    'type="application/octet-stream"',
+    "type='text/x-template'",
+    'type=application/custom',
+    'title="a > b" data-type="module" TYPE="X-Template"',
+    'type="application/json"',
+  ]) {
+    const body = attrs.includes('json') ? '{"value":   1}' : 'A    B  \n   C'
+    const source = '<script ' + attrs + '>' + body + '</script>'
+    checkUnchanged('html', 'a.html', source)
+  }
+  for (const attrs of ['', 'type="module"', 'type="text/javascript"', 'data-type="text/plain"']) {
+    assert.match(format('auto', 'a.html', '<script ' + attrs + '>const a=1</script>'), /const a = 1;/)
+  }
+})
+
+test('Adjacent Angular spans settle on the first command', () => {
+  const source = '<div><span>{{ a }}</span><span>{{ b }}</span></div>'
+  const output = format('angular', 'a.component.html', source)
+  assert.match(output, /<\/span><span>/)
+  assert.equal(format('auto', 'a.component.html', output), output)
+})
+
+test('VBScript and classic Basic are never parsed as Visual Basic .NET', () => {
+  checkUnchanged('vb', 'a.vbs', 'MsgBox "Hello"\n')
+  checkUnchanged('vb', 'a.bas', 'Sub Main()\nMsgBox "Hello"\nEnd Sub\n')
 })
 
 test('Direct shortcuts recognize build files and distinguish YAML from Yarn Classic', () => {

@@ -4,7 +4,7 @@ import {
 } from "./chunk-IDJHGHJT.mjs";
 import {
   require_prettier
-} from "./chunk-4LAULEOQ.mjs";
+} from "./chunk-G4TE56TF.mjs";
 import "./chunk-GBKEEOLI.mjs";
 import {
   __commonJS,

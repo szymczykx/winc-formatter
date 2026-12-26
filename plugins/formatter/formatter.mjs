@@ -1,4 +1,9 @@
 import { createRequire as nodeRequire } from "node:module"; const require = nodeRequire(import.meta.url);
+import {
+  contentPreserved,
+  normalizeDocument,
+  preserveDocument
+} from "./engines/chunk-6JJ32FXI.mjs";
 import "./engines/chunk-W5BUCSEZ.mjs";
 
 // src/formatter.mjs
@@ -328,9 +333,9 @@ async function formatCode(source, file, language, opts) {
     case "properties":
       return formatProperties(source);
     case "sql":
-      return (await import("./engines/sql-KAY4YJQQ.mjs")).formatSql(source, file, opts);
+      return (await import("./engines/sql-FFROTTKJ.mjs")).formatSql(source, file, opts);
     default: {
-      const web = await import("./engines/web-U4PLVV7K.mjs");
+      const web = await import("./engines/web-VWIP7GLK.mjs");
       if (language === "json" && /\.(jsonl|ndjson)$/i.test(name)) return web.formatJsonLines(source);
       return web.formatWeb(source, file, language, opts);
     }
@@ -384,7 +389,7 @@ function nearestIgnore(file) {
 async function format(source, file, language, opts) {
   const ignorePath = nearestIgnore(file);
   if (ignorePath) {
-    const prettier = await import("./engines/prettier-FGHYEULK.mjs");
+    const prettier = await import("./engines/prettier-TAIABY5X.mjs");
     if ((await prettier.getFileInfo(file, { ignorePath, resolveConfig: false })).ignored) return source;
   }
   if (opts.task === "fix") return (await import("./engines/fix-ABXIOK67.mjs")).fix(source, language, file);
@@ -425,22 +430,19 @@ async function main() {
   if (source.includes("\0")) throw new Error("文档包含二进制内容，已保留原文。");
   const file = resolve(opts.file);
   const language = opts.language === "auto" ? detect(file) : opts.language;
+  const content = opts.task === "fix" ? source.replace(/^\uFEFF+/, "") : source;
+  if (preserveDocument(content, language, opts.task, file)) return input;
   const output = await format(source, file, language, opts);
   if (typeof output !== "string" || !output.trim()) throw new Error("格式化结果为空，已保留原文。");
   if (output === source) return input;
-  if (opts.task !== "format") return bom + output;
-  const eol = source.match(/\r\n|\n|\r/)?.[0] ?? "\n";
-  const normalized = output.replace(/\r\n|\r|\n/g, eol);
-  if (language === "yaml") {
-    const keep = /(?:^|\s)[|>](?:[1-9]?\+|\+[1-9]?)(?=\s|$)/.test(source);
-    if (keep && !/[\r\n]$/.test(source)) {
-      const tailBreaks = (text) => text.slice(text.trimEnd().length).match(/\r\n?|\n/g)?.length ?? 0;
-      if (normalized.endsWith(eol) && tailBreaks(normalized) > tailBreaks(source))
-        return bom + normalized.slice(0, -eol.length);
-    }
-    return bom + normalized;
+  if (language === "sql" && opts.task !== "text") {
+    if (opts.task === "fix" && !(await import("./engines/sql-FFROTTKJ.mjs")).safeSqlLineEndings(content, output)) return input;
+    return bom + output;
   }
-  return bom + normalized.replace(/[\r\n]+$/, "") + eol;
+  if (opts.task !== "format") return bom + output;
+  if (language === "yaml") return bom + (await import("./engines/yaml-FXBGLTOH.mjs")).finishYaml(source, output);
+  const result = normalizeDocument(source, output);
+  return await contentPreserved(source, result, language) ? bom + result : input;
 }
 var writeResult = process.stdout.write.bind(process.stdout);
 process.stdout.write = process.stderr.write.bind(process.stderr);

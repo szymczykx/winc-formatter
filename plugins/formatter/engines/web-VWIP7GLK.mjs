@@ -4,7 +4,7 @@ import {
   get_file_info_default,
   init_prettier,
   resolveConfig
-} from "./chunk-ZV72CPKH.mjs";
+} from "./chunk-N76ZAJQB.mjs";
 import "./chunk-36WKHJIO.mjs";
 import "./chunk-W5BUCSEZ.mjs";
 
@@ -46,18 +46,18 @@ var parsers = {
   liquid: "liquid-html"
 };
 var plugins = {
-  "glsl-parser": ["prettier-plugin-glsl", () => import("./prettier-plugin.es-RFE7E42T.mjs")],
+  "glsl-parser": ["prettier-plugin-glsl", () => import("./prettier-plugin.es-YLSTFUKB.mjs")],
   xml: ["@prettier/plugin-xml", () => import("./plugin-4HXQF7LB.mjs")],
-  php: ["@prettier/plugin-php", () => import("./src-VL5H6UFH.mjs")],
-  pug: ["@prettier/plugin-pug", () => import("./dist-V75CJ56I.mjs")],
-  astro: ["prettier-plugin-astro", () => import("./dist-ZKVQTJ3C.mjs")],
-  svelte: ["prettier-plugin-svelte", () => import("./plugin-FRFMXLD4.mjs")],
-  "liquid-html": ["@shopify/prettier-plugin-liquid", () => import("./dist-UICZHQUM.mjs")],
+  php: ["@prettier/plugin-php", () => import("./src-FJE35DWK.mjs")],
+  pug: ["@prettier/plugin-pug", () => import("./dist-YGL4SS6H.mjs")],
+  astro: ["prettier-plugin-astro", () => import("./dist-377RJZAA.mjs")],
+  svelte: ["prettier-plugin-svelte", () => import("./plugin-H32REERZ.mjs")],
+  "liquid-html": ["@shopify/prettier-plugin-liquid", () => import("./dist-XVFXH2F4.mjs")],
   "jinja-template": ["prettier-plugin-jinja-template", () => import("./lib-CFGYWHO4.mjs")],
-  nunjucks: ["prettier-plugin-nunjucks", () => import("./plugin-2ZIG6CAA.mjs")],
-  nginx: ["prettier-plugin-nginx", () => import("./esm-67NHIQCJ.mjs")],
+  nunjucks: ["prettier-plugin-nunjucks", () => import("./plugin-F3RM5X56.mjs")],
+  nginx: ["prettier-plugin-nginx", () => import("./esm-R4PSFPRH.mjs")],
   "latex-parser": ["prettier-plugin-latex", () => import("./prettier-plugin-latex-IERO7WUK.mjs")],
-  "solidity-parse": ["prettier-plugin-solidity", () => import("./src-UPIZFU5P.mjs")],
+  "solidity-parse": ["prettier-plugin-solidity", () => import("./src-QKFAQPJH.mjs")],
   "prisma-parse": ["prettier-plugin-prisma", () => import("./plugin-NHU5NVNV.mjs")]
 };
 async function loadPlugins(names, file) {
@@ -88,7 +88,8 @@ async function formatWeb(source, file, language, opts) {
   if (plugins[parser]) names.unshift(plugins[parser][0]);
   if (parser === "vue" && /<template\b[^>]*\blang=["']pug["']/.test(source))
     names.unshift("@prettier/plugin-pug");
-  return format2(source, {
+  const keepEmbeddedText = language === "markdown" || ["javascript", "typescript", "tsx", "wxs"].includes(language) && source.includes("`");
+  const options = {
     parser,
     tabWidth: opts.indent,
     useTabs: false,
@@ -98,9 +99,16 @@ async function formatWeb(source, file, language, opts) {
     endOfLine: "auto",
     ...parser === "xml" ? { xmlWhitespaceSensitivity: opts.xmlWhitespace } : {},
     ...config,
+    ...keepEmbeddedText ? { embeddedLanguageFormatting: "off" } : {},
     filepath: file,
     plugins: await loadPlugins(names, file)
-  });
+  };
+  const output = await format2(source, options);
+  if (parser === "angular" && /<\/[\w:.-]+\s*[\r\n]\s*>/.test(output)) {
+    const next = await format2(output, options);
+    if (next !== output) return await format2(next, options) === next ? next : source;
+  }
+  return output;
 }
 function formatJsonLines(source) {
   return source.split(/\r\n|\n|\r/).map((line, i) => {

@@ -1,5 +1,8 @@
 import { createRequire as nodeRequire } from "node:module"; const require = nodeRequire(import.meta.url);
 import {
+  normalizeDocument
+} from "./chunk-6JJ32FXI.mjs";
+import {
   __commonJS,
   __export,
   __toESM
@@ -21124,37 +21127,32 @@ var formatDialect = (query, _a) => {
 
 // src/sql.mjs
 import { basename } from "node:path";
-var fileDialects = {
+var fileDialects = new Map(supportedDialects.map((name) => [name, name]));
+var aliases = {
   psql: "postgresql",
   pgsql: "postgresql",
   postgres: "postgresql",
-  postgresql: "postgresql",
-  plsql: "plsql",
   oracle: "plsql",
-  mysql: "mysql",
-  mariadb: "mariadb",
-  sqlite: "sqlite",
-  tsql: "transactsql",
   mssql: "transactsql",
-  hql: "hive",
-  bigquery: "bigquery",
-  snowflake: "snowflake",
-  duckdb: "duckdb",
-  clickhouse: "clickhouse"
+  hql: "hive"
 };
+for (const [alias, dialect] of Object.entries(aliases)) fileDialects.set(alias, dialect);
+var hashComments = /* @__PURE__ */ new Set(["mysql", "mariadb", "tidb", "singlestoredb", "bigquery", "clickhouse", "n1ql"]);
 var tokens = new RegExp(
   [
     /(?<comment>--[^\r\n]*|\/\*[\s\S]*?\*\/)/,
     /(?<escape>E'(?:\\[\s\S]|''|[^'\\])*')/,
-    /(?:NQ?|Q|B|X|U&|_\w+)?'(?:''|[^'])*'|(?:U&)?"(?:""|[^"])*"|`(?:``|[^`])*`/,
+    /(?<literal>(?:NQ?|Q|[BGUR]?X|BR?|RB?|G|U&|_\w+)?'(?:''|[^'])*')|(?:U&|BR?|RB?)?"(?:""|[^"])*"|`(?:``|[^`])*`/,
     /(?<dollar>\$(?:[a-z_]\w*\$|\$|\d+))|::|:=|(?<bind>:[\p{L}\p{N}_$]+)/,
+    /(?<indexed>\?\d+)|(?<named>\$[a-z_]\w*(?:::[a-z_]\w*)*(?:\([^)]*\))?)/,
     /(?<variable>@@?[\p{L}\p{N}_$]+)|(?<hash>##?[\p{L}\p{N}_$]+|#(?![>=-]))/,
-    /(?<operator>(?:(?!--|\/\*|@@?[\p{L}\p{N}_$]|#(?![>=-]))[+*/<>=~!@#%^&|?-])+)/,
+    /(?<operator>(?:(?!--|\/\*|\?\d|@@?[\p{L}\p{N}_$]|#(?![>=-]))[+*/<>=~!@#%^&|?-])+)/,
     /(?<word>[\p{L}\p{N}_$]+)|\S/
   ].map((pattern) => pattern.source).join("|"),
   "giu"
 );
 function detectDialect(hints) {
+  if (hints.has("sqlite") || hints.has("positional") && hints.has("bind")) return "sqlite";
   if (hints.has("mysql")) return "mysql";
   if (hints.has("table")) return "transactsql";
   if (hints.has("variable")) return hints.has("jsonArrow") ? "mysql" : "transactsql";
@@ -21175,35 +21173,38 @@ function protectOperator(token, result) {
     for (const sign of token.slice(end)) result.push(sign);
   }
 }
+var coreSyntax = /^(?:select|from|where|join|on|as|and|or|not|is|null|in|like|between|distinct|inner|outer|left|right|full|cross|union|all|group|by|having|order|asc|desc|limit|offset|case|when|then|else|end|insert|into|values|update|set|delete|create|alter|drop|table|with|exists)$/i;
+var tableContext = /^(from|join|into|update|table|merge|using|delete|\.)$/i;
 function inspectSql(source, language) {
   const protectedTokens = [];
   const hints = /* @__PURE__ */ new Set();
-  const hashLineEnds = [];
-  let tableCount = 0;
-  const newline = /[\r\n]/g;
-  let lineEnd = -1;
-  function finishHashLine() {
-    while (hashLineEnds.length < tableCount) hashLineEnds.push(protectedTokens.length);
-    lineEnd = -1;
-  }
+  let postgresCast = false;
+  let finalTableLine = false;
+  const lastCode = source.trimEnd().length;
   let previous = "";
+  let literalEnd = null;
   const scanner = new RegExp(tokens);
   for (let match; match = scanner.exec(source); ) {
     let [token] = match;
     const kind = match.groups;
-    if (lineEnd >= 0 && match.index >= lineEnd) finishHashLine();
     if (kind.comment) {
       protectedTokens.push(token);
       continue;
     }
-    const expressionStart = /^(select|,|;|\(|)$/i.test(previous);
-    if (kind.hash || expressionStart && token.startsWith("#")) {
-      const table = /^(from|join|into|update|table|merge|using|delete|\.)$/i.test(previous);
-      if (kind.hash && token.length > 1 && (table || source[scanner.lastIndex] === ".")) {
-        tableCount++;
-        if (lineEnd < 0) {
-          newline.lastIndex = scanner.lastIndex;
-          lineEnd = newline.exec(source)?.index ?? source.length;
+    if (kind.literal || kind.escape) {
+      if (literalEnd !== null && /[\r\n]/.test(source.slice(literalEnd, match.index)))
+        protectedTokens.push("\n");
+      literalEnd = scanner.lastIndex;
+    } else literalEnd = null;
+    const hashComment = hashComments.has(language) || /^(select|,|;|\(|)$/i.test(previous);
+    if (kind.hash || hashComment && token.startsWith("#")) {
+      const table = tableContext.test(previous);
+      if (!hashComments.has(language) && kind.hash && token.length > 1 && (table || source[scanner.lastIndex] === ".")) {
+        if (language && language !== "tsql" && language !== "transactsql") hints.add("ambiguousHash");
+        if (!language && !finalTableLine && !hints.has("ambiguousHash")) {
+          const tail = source.slice(match.index, lastCode);
+          if (!table && !/^select$/i.test(previous) || /[\r\n]/.test(tail)) hints.add("ambiguousHash");
+          else finalTableLine = true;
         }
         hints.add("table");
       } else {
@@ -21223,47 +21224,71 @@ function inspectSql(source, language) {
         }
       }
     } else if (token.startsWith("`")) hints.add("mysql");
+    else if (kind.indexed || kind.named) hints.add("sqlite");
     else if (kind.variable) hints.add(source[match.index - 1] === "<" ? "ambiguous" : "variable");
     else if (kind.bind) hints.add("bind");
     else if (token === "::" || kind.escape) hints.add("postgres");
     else if (kind.operator) {
+      if (token.includes("#")) {
+        const postgres = language ? language === "postgresql" : postgresCast;
+        if (!postgres || !/^[ \t]*'\{/.test(source.slice(scanner.lastIndex))) hints.add("ambiguousHash");
+      }
+      if (/^(?:<>|!=|<=|>=|[=<>])?\?$/.test(token)) hints.add("positional");
       if (language === "postgresql" && token === "<" && source[scanner.lastIndex] === "@") {
         token = "<@";
         scanner.lastIndex++;
       }
       if (token === "->" || token === "->>") hints.add("jsonArrow");
-      if (/=>|#>|#-|@>|<@|@\?|\?[&|]|!~|~\*|<#>|<~>/.test(token)) hints.add("pgOperator");
-    } else if (kind.word) token = token.toLowerCase();
+      if (/=>|#[>=-]|@>|<@|@\?|\?[&|]|!~|~\*|<#>|<~>/.test(token)) hints.add("pgOperator");
+    }
     if (kind.operator) protectOperator(token, protectedTokens);
     else protectedTokens.push(token);
+    if (token === "::") postgresCast = true;
+    if (token === ";") postgresCast = false;
     previous = token;
   }
-  finishHashLine();
-  return { protectedTokens, hashLineEnds, hints };
+  return { protectedTokens, hints };
 }
 function formatSql(source, file, opts) {
   const tag = basename(file).toLowerCase().replace(/\.sql$/, "").split(".").at(-1);
-  const fileDialect = Object.hasOwn(fileDialects, tag) ? fileDialects[tag] : void 0;
+  const fileDialect = fileDialects.get(tag);
   const requested = opts.dialect === "auto" ? fileDialect : opts.dialect;
   let before = inspectSql(source, requested);
+  if (before.hints.has("ambiguousHash")) return source;
   const language = requested ?? detectDialect(before.hints);
   if (!language) return source;
-  if (!requested && language === "postgresql" && before.hints.has("ambiguous"))
+  if (!requested && (hashComments.has(language) || language === "postgresql" && before.hints.has("ambiguous")))
     before = inspectSql(source, language);
-  const output = format(source, {
+  const options = {
     language,
-    keywordCase: opts.keywords,
+    // ClickHouse permits even SQL keywords as case-sensitive identifiers.
+    keywordCase: language === "clickhouse" ? "preserve" : opts.keywords,
     tabWidth: opts.indent,
     // SQL Server queries sent through drivers can mix ? markers with @variables.
     ...["transactsql", "tsql"].includes(language) ? { paramTypes: { positional: true } } : {}
-  });
+  };
+  const output = normalizeDocument(source, format(source, options));
+  if (options.keywordCase !== "preserve") {
+    if (safeSqlEdit(before, output, language, true)) return output;
+    const originalCase = normalizeDocument(source, format(source, { ...options, keywordCase: "preserve" }));
+    return safeSqlEdit(before, originalCase, language) ? originalCase : source;
+  }
+  return safeSqlEdit(before, output, language) ? output : source;
+}
+function safeSqlLineEndings(source, output) {
+  return safeSqlEdit(inspectSql(source), output);
+}
+function safeSqlEdit(before, output, language, recase = false) {
   const after = inspectSql(output, language);
-  if (before.hashLineEnds.length !== after.hashLineEnds.length || before.hashLineEnds.some((end, i) => after.hashLineEnds[i] > end))
-    return source;
-  if (after.protectedTokens.length !== before.protectedTokens.length || after.protectedTokens.some((t, i) => t !== before.protectedTokens[i]))
-    return source;
-  return output;
+  if (after.protectedTokens.length !== before.protectedTokens.length || after.protectedTokens.some((t, i) => {
+    const old = before.protectedTokens[i];
+    if (t === old) return false;
+    return !recase || !coreSyntax.test(old) || t.toLowerCase() !== old.toLowerCase();
+  }))
+    return false;
+  return true;
 }
 export {
-  formatSql
+  formatSql,
+  safeSqlLineEndings
 };

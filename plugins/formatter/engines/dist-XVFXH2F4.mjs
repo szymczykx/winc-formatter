@@ -1,7 +1,7 @@
 import { createRequire as nodeRequire } from "node:module"; const require = nodeRequire(import.meta.url);
 import {
   require_prettier
-} from "./chunk-4LAULEOQ.mjs";
+} from "./chunk-G4TE56TF.mjs";
 import "./chunk-GBKEEOLI.mjs";
 import {
   __commonJS
