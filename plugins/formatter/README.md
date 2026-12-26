@@ -11,13 +11,19 @@ Enable Plugins under Settings → Modules in Winc 0.3.1030 or newer. Use one of 
 | Edition | Installation | Permission |
 | --- | --- | --- |
 | Community | Install [Node.js](https://nodejs.org/) 24.15 or newer on PATH. Search for Winc Formatter in Settings → Plugins → Browse. If unavailable, choose Add Plugin → Install from Git and enter the URL below. | Launch `node` |
-| Standalone | On an Apple Silicon Mac, download `iks.formatter-0.2.1.zip` from [Releases](https://github.com/szymczykx/winc-formatter/releases). Choose Add Plugin and open the ZIP. | Launch the signed, bundled Node.js runtime via macOS `env` |
+| Standalone | On an Apple Silicon Mac, download `iks.formatter-0.2.2.zip` from [Releases](https://github.com/szymczykx/winc-formatter/releases). Choose Add Plugin and open the ZIP. | Launch the signed, bundled Node.js runtime via macOS `env` |
 
 ```text
 https://github.com/szymczykx/winc-formatter.git
 ```
 
 Enable Winc Formatter, review the requested permission, open a named local file and press **⌃⌥F**. Both editions include the formatting engines. The optional Eclipse JDT engine starts Java through Node.js and needs a local JDK 17 or newer. The plugin does not install software.
+
+## Which formatter runs?
+
+By default, Winc uses an explicit project or user command first. For languages handled by the plugin, **Winc Formatter takes precedence over auto-detected project tools and language server formatting** when no explicit command is set. This also affects format on save.
+
+To keep using your existing formatter, turn off **Use for Format Document** in Settings → Plugins → Winc Formatter. Press **⌃⌥F** to invoke the plugin directly whenever you need it. The plugin uses its own engines and settings, so its output can differ from the project's usual style.
 
 ## Commands
 
@@ -33,11 +39,13 @@ The editor context menu and status bar also expose formatting. Winc controls for
 
 ## Coverage and settings
 
-62 types have dedicated formatters. These include Prettier’s web and data formats, Svelte, Astro, PHP, Pug, XML, SVG, Java, SQL, Python, Go, Rust, Swift, C-family languages, Shell, TOML and others. See the [language table](README.zh-CN.md) for the complete list. JSON Lines preserves record boundaries. PostgreSQL dollar-quoted bodies stay intact. Choose an explicit SQL dialect when automatic detection is ambiguous. No SQL is executed.
+62 types have dedicated formatters. These include Prettier’s web and data formats, Svelte, Astro, PHP, Pug, XML, SVG, Java, SQL, Python, Go, Rust, Swift, C-family languages, Shell, TOML and others. See the [language table](README.zh-CN.md) for the complete list. JSON Lines preserves record boundaries. SQL detection recognizes PostgreSQL dollar quoting, casts, positional parameters, `->>`, `=>` and `E'…'` literals. Dollar-quoted bodies stay intact. If the formatter changes the detected sequence of operators or protected literals, the whole document is left unchanged. Choose an explicit SQL dialect when automatic detection is ambiguous. No SQL is executed.
+
+For Rust, the native Format Document command uses the edition supplied by Winc for the project. The fallback is 2021. The direct plugin shortcut uses 2021 because Winc only expands `{rust-edition}` in native tool commands.
 
 Java now uses bundled google-java-format by default, with four-space AOSP or two-space Google indentation. Choose Eclipse JDT to keep the 0.1.0 formatter and other indentation widths. The closest `.prettierignore` up to the Git root is honored. Project Prettier and EditorConfig overrides are off by default. Enable them only for trusted projects because script configurations and extra plugins may execute locally. Basic text formatting independently reads EditorConfig when enabled.
 
-Two features are off by default. Basic formatting applies line endings, final newline and explicit EditorConfig trimming rules to 67 additional languages. Fixers repair mixed line endings and duplicate BOMs, with additional Biome safe fixes for JS, TS, TSX and CSS and three targeted Ruff rules for Python. Review fixes before saving. Unusual dialects, remote workspaces, binary files and third-party language registrations are outside the tested scope.
+Two features are off by default. Basic formatting applies line endings, final newline and explicit EditorConfig trimming rules to 67 additional languages. Fixers repair mixed line endings and duplicate BOMs, with additional Biome safe fixes for JS, TS, TSX and CSS and three targeted Ruff rules for Python. When enabled, plugin fixes take precedence over automatic fixer detection. Explicit Winc fixer commands still take priority. The plugin shortcut calls its fixer directly. Review fixes before saving. Unusual dialects, remote workspaces, binary files and third-party language registrations are outside the tested scope.
 
 ## Build from source
 

@@ -71,6 +71,7 @@ export async function formatCode(source, file, language, opts) {
       })
     case 'rust':
       return (await import('@scalar/rust-fmt')).format(source, {
+        edition: opts.rustEdition,
         maxWidth: width,
         reorderImports: false,
         reorderModules: false,

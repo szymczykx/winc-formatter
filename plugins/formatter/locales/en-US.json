@@ -1,5 +1,5 @@
 {
-  "native.help": "Format on save is controlled by Winc. Explicit formatter commands take priority.",
+  "native.help": "Override auto-detected formatters and language server formatting. Explicit commands take priority. Turn off to use ⌃⌥F only.",
   "settings.native": "Use for Format Document",
   "basic.help": "Apply EditorConfig line endings, final newline and explicit trailing-space rules. No code reindentation.",
   "settings.basic": "Basic text formatting for other languages",

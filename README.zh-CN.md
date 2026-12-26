@@ -11,13 +11,19 @@
 | 版本 | 安装方法 | 所需程序与权限 |
 | --- | --- | --- |
 | 社区版 | 在「浏览」中搜索 Winc Formatter。找不到时，在「添加插件 → 从 Git 地址安装」输入下方仓库地址 | 安装 [Node.js](https://nodejs.org/) 24.15 或更高版本，允许启动 `node` |
-| 内置运行环境版 | 从 [GitHub Releases](https://github.com/szymczykx/winc-formatter/releases) 下载 `iks.formatter-0.2.1.zip`，在「添加插件」中选择该 ZIP | 仅适用于 Apple 芯片 Mac。允许 macOS 自带的 `env` 启动包内 Node.js |
+| 内置运行环境版 | 从 [GitHub Releases](https://github.com/szymczykx/winc-formatter/releases) 下载 `iks.formatter-0.2.2.zip`，在「添加插件」中选择该 ZIP | 仅适用于 Apple 芯片 Mac。允许 macOS 自带的 `env` 启动包内 Node.js |
 
 ```text
 https://github.com/szymczykx/winc-formatter.git
 ```
 
 两个版本的插件 ID 都是 `iks.formatter`，使用其中一个即可。切换来源时请核对替换提示和权限。启用后，打开一个已命名的本地文件，按 **⌃⌥F**。在「设置 → 格式化」中可核对当前语言下是否显示「来自 Winc Formatter」。
+
+## 启用后会使用哪个格式化工具
+
+默认开启「接入『格式化文档』」。对插件接管的语言，Winc 优先使用项目或用户在设置里显式指定的格式化命令。没有显式命令时，**Winc Formatter 会取代自动检测到的项目格式化工具和语言服务器的格式化功能**，包括保存时格式化。
+
+想继续使用原有工具时，在「设置 → 插件 → Winc Formatter」关闭「接入『格式化文档』」。仍可按 **⌃⌥F** 单独调用插件。这个快捷键直接运行插件，不受 Winc 的工具选择影响。
 
 ## 所需程序
 
@@ -49,7 +55,8 @@ https://github.com/szymczykx/winc-formatter.git
 | SQL | sql-formatter。支持手选 PostgreSQL、MySQL、Oracle 查询（plsql）、SQLite、SQL Server 等方言 |
 | C、C++、Objective-C、Objective-C++、C#、Protobuf、Verilog | clang-format，默认 LLVM 风格，不重排 include |
 | Python、Go、Shell、Lua、TOML、Zig、Dart | 内置 Ruff、gofmt、shfmt、Lua 格式化器、Taplo、Zig 和 Dart 格式化器 |
-| Kotlin、Ruby、Rust、Swift | 内置 WebAssembly 引擎 |
+| Rust | ⌥⌘L 使用 Winc 根据项目解析的 Rust edition，无法确定时使用 2021。⌃⌥F 直接调用插件时固定使用 2021 |
+| Kotlin、Ruby、Swift | 内置 WebAssembly 引擎 |
 | Dockerfile、F#、INI、KDL、Typst、Nix、Visual Basic | dprint 插件，包括 Fantomas 和 Roslyn |
 | Sass、Clojure、Properties | Sass Formatter、Standard Clojure Style 和 Java 属性分隔符排版。Properties 保留续行、注释与值里的空白 |
 
@@ -70,9 +77,9 @@ https://github.com/szymczykx/winc-formatter.git
 在「设置 → 插件 → Winc Formatter」修改。通用缩进默认 2 空格，建议行宽默认 120。部分引擎有自己的固定样式。JavaScript 默认双引号和分号。
 
 - **项目规则**　默认关闭「信任并使用项目 Prettier 配置」。开启后会读取 Prettier 配置和 `.editorconfig`，并可能在本机执行项目脚本和第三方扩展。仅在信任的项目中开启。无论开关状态如何，插件都遵循从文件目录到 Git 根目录之间最近的 `.prettierignore`。
-- **SQL 方言**　默认自动判断文件名和常用语法。遇到 PostgreSQL 美元引号、类型转换和位置参数时采用 PostgreSQL 模式。保留美元引号内的函数、过程与匿名块正文。混合方言或模板 SQL 可能需要手选方言。
+- **SQL 方言**　默认自动判断文件名和常用语法。可识别 PostgreSQL 美元引号、类型转换、位置参数、`->>`、`=>` 和 `E'…'` 等写法。保留美元引号内的正文。若检测到运算符或受保护的字面量被拆分或改写，整份文档保持原样。混合方言或模板 SQL 可能需要手选方言。
 - **基础排版**　默认关闭。只有 `.editorconfig` 明确要求时才会去掉行尾空格。补丁上下文、表格字段和 Makefile 制表符可能有意义，启用前请核对项目规则。
-- **修复工具**　默认关闭。启用后为所有已列类型修复重复 UTF-8 BOM 和混用的换行。JS、TS、TSX、CSS 另用 Biome 的安全修复，Python 仅处理多重导入、冗余分号和无占位符的 f 字符串。修复可能改变代码，建议先按 ⌃⌥⇧F 检查结果。已有项目修复命令优先。
+- **修复工具**　默认关闭。启用后为所有已列类型修复重复 UTF-8 BOM 和混用的换行。JS、TS、TSX、CSS 另用 Biome 的安全修复，Python 仅处理多重导入、冗余分号和无占位符的 f 字符串。修复可能改变代码，建议先按 ⌃⌥⇧F 检查结果。启用后插件会接管受支持语言的自动修复工具。Winc 显式指定的修复命令仍优先，⌃⌥⇧F 始终直接调用插件。
 
 ## 排查
 
@@ -83,7 +90,7 @@ https://github.com/szymczykx/winc-formatter.git
 
 ## 已知限制
 
-适用于 macOS 本地工作区，已在 Apple 芯片 Mac 上验证。未覆盖远程主机、其他插件动态新增的语言或任意二进制文件。Winc 一个语言分类下可能有多种语法，例如 Shell 中的 zsh 扩展、Python 分类下的 Starlark、Visual Basic 分类下的 VBScript 不保证兼容。遇到解析错误时不提交替换内容。原有代码风格以项目选择的引擎为准。
+适用于 macOS 本地工作区，已在 Apple 芯片 Mac 上验证。未覆盖远程主机、其他插件动态新增的语言或任意二进制文件。Winc 一个语言分类下可能有多种语法，例如 Shell 中的 zsh 扩展、Python 分类下的 Starlark、Visual Basic 分类下的 VBScript 不保证兼容。遇到解析错误时不提交替换内容。插件使用自身的引擎和设置，输出可能与项目原先使用的工具不同。
 
 ## 许可证与源码
 

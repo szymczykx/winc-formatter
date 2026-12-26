@@ -23,8 +23,8 @@ const settings = [
   setting('native', '接入「格式化文档」', 'Use for Format Document', true, {
     description: label(
       'native.help',
-      '保存时是否格式化由 Winc 的「设置 → 格式化」控制。明确指定的格式化命令优先。',
-      'Format on save is controlled by Winc. Explicit formatter commands take priority.',
+      '接管自动检测的项目工具和语言服务器的格式化。显式配置的命令优先。关闭后仍可按 ⌃⌥F 直接格式化。',
+      'Override auto-detected formatters and language server formatting. Explicit commands take priority. Turn off to use ⌃⌥F only.',
     ),
   }),
   setting('basic', '为其他语言启用基础排版', 'Basic text formatting for other languages', false, {
@@ -171,6 +171,7 @@ function tool(language, task, bundled) {
       entry,
       '--file={file}',
       '--language=' + language,
+      ...(language === 'rust' && task === 'format' ? ['--rustEdition={rust-edition}'] : []),
       '--task=' + task,
       ...parameters,
     ].join(' '),

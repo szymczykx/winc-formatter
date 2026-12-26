@@ -43,6 +43,7 @@ function run(language, filename, source, settings = {}, task = 'format') {
       .replaceAll('${plugin:dir}', install)
       .replaceAll('${file:path}', file)
       .replaceAll('{file}', file)
+      .replaceAll('{rust-edition}', options.rustEdition ?? '2021')
       .replace(/\$\{setting:(\w+)\}/g, (_, key) => String(options[key]).replace(/^~\//, home + '/')),
   )
   const program = command.command.split(' ')[0]
@@ -358,6 +359,65 @@ test('SQL hints in comments and strings do not override bind placeholders', () =
   assert.equal(format('sql', 'a.sql', source), format('sql', 'a.sql', source, { dialect: 'plsql' }))
   assert.match(format('auto', 'a.mysql', 'select `a` from `t` where x=1;'), /x = 1/)
   assert.match(format('auto', 'a.pgsql', 'select 1::int;'), /1::int/)
+})
+
+test('PostgreSQL operators and escape literals independently select the dialect', () => {
+  for (const [expr, expected] of [
+    ["data->>'name'", "data ->> 'name'"],
+    ["data->'key'", "data -> 'key'"],
+    ["data#>>'{a,b}'", "data #>> '{a,b}'"],
+    ['fn(a=>1)', 'a => 1'],
+    [String.raw`E'a\nb'`, String.raw`E'a\nb'`],
+    [String.raw`e'it\'s here'`, String.raw`e'it\'s here'`],
+  ]) {
+    const source = 'select ' + expr + ' from demo where n=-1;'
+    const output = format('sql', 'query.sql', source)
+    assert.ok(output.includes(expected), output)
+    assert.match(output, /n = -1/)
+    assert.equal(output, format('sql', 'query.sql', source, { dialect: 'postgresql' }))
+    assert.equal(output, format('auto', 'query.sql', output))
+  }
+})
+
+test('SQL keeps the original buffer when formatting splits an operator or literal prefix', () => {
+  for (const expr of ["data->>'name'", 'fn(a=>1)', String.raw`E'a\nb'`]) {
+    const source = '\uFEFFselect ' + expr + '\r\nfrom demo where x=1;'
+    assert.equal(format('auto', 'query.sql', source, { dialect: 'sql' }), source)
+  }
+  const custom = 'select a @@@@ b, 1::int;'
+  assert.equal(format('sql', 'query.sql', custom), custom)
+  const quoted = 'select \'x->>y\', "a=>b" from dual /* ->> */ where id=:id;'
+  assert.match(format('sql', 'query.sql', quoted), /id = :id/)
+  const mysql = 'select `a` from `t` where `a`=`b`;'
+  assert.match(format('sql', 'query.sql', mysql), /`a` = `b`/)
+})
+
+test('Rust uses the edition supplied by Winc and the shortcut defaults to 2021', () => {
+  const modern = 'async fn fetch(){let value=1;}'
+  const expected = 'async fn fetch() {\n    let value = 1;\n}\n'
+  assert.equal(format('auto', 'demo.rs', modern), expected)
+  for (const rustEdition of ['2018', '2021', '2024'])
+    assert.equal(format('rust', 'demo.rs', modern, { rustEdition }), expected)
+  const old = run('rust', 'demo.rs', modern, { rustEdition: '2015' })
+  assert.notEqual(old.status, 0)
+  assert.match(old.stderr, /2015/)
+  assert.equal(old.stdout, '')
+  assert.match(format('rust', 'demo.rs', 'fn async(){}', { rustEdition: '2015' }), /fn async\(\) \{\}/)
+})
+
+test('YAML preserves final blank lines in keep-chomping blocks through both commands', () => {
+  for (const [indicator, eol, count] of [
+    ['|+', '\n', 3],
+    ['>+', '\r\n', 4],
+    ['|2+', '\n', 0],
+  ]) {
+    const block = 'body: ' + indicator + eol + '  text' + eol.repeat(count)
+    const input = '\uFEFFkey:    1' + eol + block
+    const expected = '\uFEFFkey: 1' + eol + block
+    assert.equal(format('yaml', 'sample.yaml', input), expected)
+    assert.equal(format('auto', 'sample.yml', input), expected)
+    assert.equal(format('yaml', 'sample.yaml', expected), expected)
+  }
 })
 
 test('Direct shortcuts recognize build files and distinguish YAML from Yarn Classic', () => {

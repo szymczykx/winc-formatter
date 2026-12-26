@@ -1485,12 +1485,12 @@ var bigquery = {
     tabularOnelineClauses
   }
 };
-function postProcess(tokens) {
-  return detectArraySubscripts(combineParameterizedTypes(tokens));
+function postProcess(tokens2) {
+  return detectArraySubscripts(combineParameterizedTypes(tokens2));
 }
-function detectArraySubscripts(tokens) {
+function detectArraySubscripts(tokens2) {
   let prevToken = EOF_TOKEN;
-  return tokens.map((token) => {
+  return tokens2.map((token) => {
     if (token.text === "OFFSET" && prevToken.text === "[") {
       prevToken = token;
       return Object.assign(Object.assign({}, token), { type: TokenType.RESERVED_FUNCTION_NAME });
@@ -1500,14 +1500,14 @@ function detectArraySubscripts(tokens) {
     }
   });
 }
-function combineParameterizedTypes(tokens) {
+function combineParameterizedTypes(tokens2) {
   var _a;
   const processed = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i];
-    if ((isToken.ARRAY(token) || isToken.STRUCT(token)) && ((_a = tokens[i + 1]) === null || _a === void 0 ? void 0 : _a.text) === "<") {
-      const endIndex = findClosingAngleBracketIndex(tokens, i + 1);
-      const typeDefTokens = tokens.slice(i, endIndex + 1);
+  for (let i = 0; i < tokens2.length; i++) {
+    const token = tokens2[i];
+    if ((isToken.ARRAY(token) || isToken.STRUCT(token)) && ((_a = tokens2[i + 1]) === null || _a === void 0 ? void 0 : _a.text) === "<") {
+      const endIndex = findClosingAngleBracketIndex(tokens2, i + 1);
+      const typeDefTokens = tokens2.slice(i, endIndex + 1);
       processed.push({
         type: TokenType.IDENTIFIER,
         raw: typeDefTokens.map(formatTypeDefToken("raw")).join(""),
@@ -1528,10 +1528,10 @@ var formatTypeDefToken = (key) => (token) => {
     return token[key];
   }
 };
-function findClosingAngleBracketIndex(tokens, startIndex) {
+function findClosingAngleBracketIndex(tokens2, startIndex) {
   let level = 0;
-  for (let i = startIndex; i < tokens.length; i++) {
-    const token = tokens[i];
+  for (let i = startIndex; i < tokens2.length; i++) {
+    const token = tokens2[i];
     if (token.text === "<") {
       level++;
     } else if (token.text === ">") {
@@ -1543,7 +1543,7 @@ function findClosingAngleBracketIndex(tokens, startIndex) {
       return i;
     }
   }
-  return tokens.length - 1;
+  return tokens2.length - 1;
 }
 
 // node_modules/sql-formatter/dist/esm/languages/clickhouse/clickhouse.functions.js
@@ -4127,10 +4127,10 @@ var clickhouse = {
     tabularOnelineClauses: tabularOnelineClauses2
   }
 };
-function postProcess2(tokens) {
-  return tokens.map((token, i) => {
-    const nextToken = tokens[i + 1] || EOF_TOKEN;
-    const prevToken = tokens[i - 1] || EOF_TOKEN;
+function postProcess2(tokens2) {
+  return tokens2.map((token, i) => {
+    const nextToken = tokens2[i + 1] || EOF_TOKEN;
+    const prevToken = tokens2[i - 1] || EOF_TOKEN;
     if (token.type === TokenType.RESERVED_SELECT && (nextToken.type === TokenType.COMMA || prevToken.type === TokenType.RESERVED_CLAUSE || prevToken.type === TokenType.COMMA)) {
       return Object.assign(Object.assign({}, token), { type: TokenType.RESERVED_KEYWORD });
     }
@@ -7955,13 +7955,13 @@ var hive = {
 };
 
 // node_modules/sql-formatter/dist/esm/languages/mariadb/likeMariaDb.js
-function postProcess3(tokens) {
-  return tokens.map((token, i) => {
-    const nextToken = tokens[i + 1] || EOF_TOKEN;
+function postProcess3(tokens2) {
+  return tokens2.map((token, i) => {
+    const nextToken = tokens2[i + 1] || EOF_TOKEN;
     if (isToken.SET(token) && nextToken.text === "(") {
       return Object.assign(Object.assign({}, token), { type: TokenType.RESERVED_FUNCTION_NAME });
     }
-    const prevToken = tokens[i - 1] || EOF_TOKEN;
+    const prevToken = tokens2[i - 1] || EOF_TOKEN;
     if (isToken.VALUES(token) && prevToken.text === "=") {
       return Object.assign(Object.assign({}, token), { type: TokenType.RESERVED_FUNCTION_NAME });
     }
@@ -11861,9 +11861,9 @@ var plsql = {
     tabularOnelineClauses: tabularOnelineClauses10
   }
 };
-function postProcess4(tokens) {
+function postProcess4(tokens2) {
   let previousReservedToken = EOF_TOKEN;
-  return tokens.map((token) => {
+  return tokens2.map((token) => {
     if (isToken.SET(token) && isToken.BY(previousReservedToken)) {
       return Object.assign(Object.assign({}, token), { type: TokenType.RESERVED_KEYWORD });
     }
@@ -14648,10 +14648,10 @@ var spark = {
     tabularOnelineClauses: tabularOnelineClauses13
   }
 };
-function postProcess5(tokens) {
-  return tokens.map((token, i) => {
-    const prevToken = tokens[i - 1] || EOF_TOKEN;
-    const nextToken = tokens[i + 1] || EOF_TOKEN;
+function postProcess5(tokens2) {
+  return tokens2.map((token, i) => {
+    const prevToken = tokens2[i - 1] || EOF_TOKEN;
+    const nextToken = tokens2[i + 1] || EOF_TOKEN;
     if (isToken.WINDOW(token) && nextToken.type === TokenType.OPEN_PAREN) {
       return Object.assign(Object.assign({}, token), { type: TokenType.RESERVED_FUNCTION_NAME });
     }
@@ -19210,7 +19210,7 @@ var TokenizerEngine = class {
   tokenize(input) {
     this.input = input;
     this.index = 0;
-    const tokens = [];
+    const tokens2 = [];
     let token;
     while (this.index < this.input.length) {
       const precedingWhitespace = this.getWhitespace();
@@ -19219,10 +19219,10 @@ var TokenizerEngine = class {
         if (!token) {
           throw this.createParseError();
         }
-        tokens.push(Object.assign(Object.assign({}, token), { precedingWhitespace }));
+        tokens2.push(Object.assign(Object.assign({}, token), { precedingWhitespace }));
       }
     }
-    return tokens;
+    return tokens2;
   }
   createParseError() {
     const text = this.input.slice(this.index, this.index + 10);
@@ -19335,8 +19335,8 @@ var Tokenizer = class {
       ...this.buildParamRules(this.cfg, paramTypesOverrides),
       ...this.rulesAfterParams
     ];
-    const tokens = new TokenizerEngine(rules, this.dialectName).tokenize(input);
-    return this.cfg.postProcess ? this.cfg.postProcess(tokens) : tokens;
+    const tokens2 = new TokenizerEngine(rules, this.dialectName).tokenize(input);
+    return this.cfg.postProcess ? this.cfg.postProcess(tokens2) : tokens2;
   }
   // These rules can be cached as they only depend on
   // the Tokenizer config options specified for each SQL dialect
@@ -19643,25 +19643,25 @@ var Params = class {
 var import_nearley = __toESM(require_nearley(), 1);
 
 // node_modules/sql-formatter/dist/esm/lexer/disambiguateTokens.js
-function disambiguateTokens(tokens) {
-  return tokens.map(propertyNameKeywordToIdent).map(keywordAliasAfterAs).map(funcNameToIdent).map(dataTypeToParameterizedDataType).map(identToArrayIdent).map(dataTypeToArrayKeyword);
+function disambiguateTokens(tokens2) {
+  return tokens2.map(propertyNameKeywordToIdent).map(keywordAliasAfterAs).map(funcNameToIdent).map(dataTypeToParameterizedDataType).map(identToArrayIdent).map(dataTypeToArrayKeyword);
 }
-var propertyNameKeywordToIdent = (token, i, tokens) => {
+var propertyNameKeywordToIdent = (token, i, tokens2) => {
   if (isReserved(token.type)) {
-    const prevToken = prevNonCommentToken(tokens, i);
+    const prevToken = prevNonCommentToken(tokens2, i);
     if (prevToken && prevToken.type === TokenType.PROPERTY_ACCESS_OPERATOR) {
       return Object.assign(Object.assign({}, token), { type: TokenType.IDENTIFIER, text: token.raw });
     }
-    const nextToken = nextNonCommentToken(tokens, i);
+    const nextToken = nextNonCommentToken(tokens2, i);
     if (nextToken && nextToken.type === TokenType.PROPERTY_ACCESS_OPERATOR) {
       return Object.assign(Object.assign({}, token), { type: TokenType.IDENTIFIER, text: token.raw });
     }
   }
   return token;
 };
-var keywordAliasAfterAs = (token, i, tokens) => {
+var keywordAliasAfterAs = (token, i, tokens2) => {
   if (canBeAliasAfterAs(token)) {
-    const prevToken = prevNonCommentToken(tokens, i);
+    const prevToken = prevNonCommentToken(tokens2, i);
     if (prevToken && isAsKeyword(prevToken)) {
       return Object.assign(Object.assign({}, token), { type: TokenType.IDENTIFIER, text: token.raw });
     }
@@ -19673,49 +19673,49 @@ var canBeAliasAfterAs = (token) => token.type === TokenType.RESERVED_SET_OPERATI
 // RESERVED_CLAUSE words can follow AS for real (SELECT, VALUES, WITH,
 // INSERT, UPDATE, DELETE, EXECUTE, ...), so they stay keywords.
 token.type === TokenType.RESERVED_CLAUSE && token.text === "SET";
-var funcNameToIdent = (token, i, tokens) => {
+var funcNameToIdent = (token, i, tokens2) => {
   if (token.type === TokenType.RESERVED_FUNCTION_NAME) {
-    const nextToken = nextNonCommentToken(tokens, i);
+    const nextToken = nextNonCommentToken(tokens2, i);
     if (!nextToken || !isOpenParen(nextToken)) {
       return Object.assign(Object.assign({}, token), { type: TokenType.IDENTIFIER, text: token.raw });
     }
   }
   return token;
 };
-var dataTypeToParameterizedDataType = (token, i, tokens) => {
+var dataTypeToParameterizedDataType = (token, i, tokens2) => {
   if (token.type === TokenType.RESERVED_DATA_TYPE) {
-    const nextToken = nextNonCommentToken(tokens, i);
+    const nextToken = nextNonCommentToken(tokens2, i);
     if (nextToken && isOpenParen(nextToken)) {
       return Object.assign(Object.assign({}, token), { type: TokenType.RESERVED_PARAMETERIZED_DATA_TYPE });
     }
   }
   return token;
 };
-var identToArrayIdent = (token, i, tokens) => {
+var identToArrayIdent = (token, i, tokens2) => {
   if (token.type === TokenType.IDENTIFIER) {
-    const nextToken = nextNonCommentToken(tokens, i);
+    const nextToken = nextNonCommentToken(tokens2, i);
     if (nextToken && isOpenBracket(nextToken)) {
       return Object.assign(Object.assign({}, token), { type: TokenType.ARRAY_IDENTIFIER });
     }
   }
   return token;
 };
-var dataTypeToArrayKeyword = (token, i, tokens) => {
+var dataTypeToArrayKeyword = (token, i, tokens2) => {
   if (token.type === TokenType.RESERVED_DATA_TYPE) {
-    const nextToken = nextNonCommentToken(tokens, i);
+    const nextToken = nextNonCommentToken(tokens2, i);
     if (nextToken && isOpenBracket(nextToken)) {
       return Object.assign(Object.assign({}, token), { type: TokenType.ARRAY_KEYWORD });
     }
   }
   return token;
 };
-var prevNonCommentToken = (tokens, index) => nextNonCommentToken(tokens, index, -1);
-var nextNonCommentToken = (tokens, index, dir = 1) => {
+var prevNonCommentToken = (tokens2, index) => nextNonCommentToken(tokens2, index, -1);
+var nextNonCommentToken = (tokens2, index, dir = 1) => {
   let i = 1;
-  while (tokens[index + i * dir] && isComment(tokens[index + i * dir])) {
+  while (tokens2[index + i * dir] && isComment(tokens2[index + i * dir])) {
     i++;
   }
-  return tokens[index + i * dir];
+  return tokens2[index + i * dir];
 };
 var isOpenParen = (t) => t.type === TokenType.OPEN_PAREN && t.text === "(";
 var isOpenBracket = (t) => t.type === TokenType.OPEN_PAREN && t.text === "[";
@@ -21142,21 +21142,53 @@ var fileDialects = {
   duckdb: "duckdb",
   clickhouse: "clickhouse"
 };
-function dialectFor(file, source) {
-  const tag = basename(file).toLowerCase().replace(/\.sql$/, "").split(".").at(-1);
-  if (Object.hasOwn(fileDialects, tag)) return fileDialects[tag];
-  const tokens = /--[^\r\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|::|:[a-z_]\w*|(?<![\w$])\$(?:[a-z_]\w*\$|\$|\d+)/gi;
+var tokens = /--[^\r\n]*|\/\*[\s\S]*?\*\/|(?<![\w$])[Ee]'(?:\\[\s\S]|''|[^'\\])*'|'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|(?<![\w$])\$(?:[a-zA-Z_]\w*\$|\$|\d+)|::|:=|:[a-zA-Z_]\w*|(?:(?!--|\/\*)[+*/<>=~!@#%^&|?-])+/g;
+function inspectSql(source) {
+  const protectedTokens = [];
+  let postgres = false;
+  let mysql2 = false;
   let bind = false;
-  for (const [token] of source.matchAll(tokens)) {
-    if (token.startsWith("$") || token === "::") return "postgresql";
-    if (token.startsWith("`")) return "mysql";
-    if (token.startsWith(":")) bind = true;
+  const scanner = new RegExp(tokens);
+  for (let match; match = scanner.exec(source); ) {
+    let [token] = match;
+    if (token.startsWith("--") || token.startsWith("/*")) continue;
+    if (token.startsWith("$")) {
+      postgres = true;
+      if (token.endsWith("$")) {
+        const end = source.indexOf(token, scanner.lastIndex);
+        if (end >= 0) {
+          scanner.lastIndex = end + token.length;
+          token = source.slice(match.index, scanner.lastIndex);
+        }
+      }
+    } else if (token.startsWith("`")) mysql2 = true;
+    else if (token === "::" || /^[Ee]'/.test(token)) postgres = true;
+    else if (/^:[a-z_]/i.test(token)) bind = true;
+    else if (!token.startsWith("'") && !token.startsWith('"')) {
+      if (/->|=>|#>|#-|@>|<@|@\?|\?[&|]|!~|~\*|<#>|<~>/.test(token)) postgres = true;
+      if (!/[~!@#%^&|?]/.test(token)) {
+        let end = token.length;
+        while (end > 1 && /[+-]/.test(token[end - 1])) end--;
+        protectedTokens.push(token.slice(0, end));
+        for (const sign of token.slice(end)) protectedTokens.push(sign);
+        continue;
+      }
+    }
+    protectedTokens.push(token);
   }
-  return bind ? "plsql" : "sql";
+  const dialect = mysql2 ? "mysql" : postgres ? "postgresql" : bind ? "plsql" : "sql";
+  return { dialect, protectedTokens };
 }
 function formatSql(source, file, opts) {
-  const language = opts.dialect === "auto" ? dialectFor(file, source) : opts.dialect;
-  return format(source, { language, keywordCase: opts.keywords, tabWidth: opts.indent });
+  const before = inspectSql(source);
+  const tag = basename(file).toLowerCase().replace(/\.sql$/, "").split(".").at(-1);
+  const detected = Object.hasOwn(fileDialects, tag) ? fileDialects[tag] : before.dialect;
+  const language = opts.dialect === "auto" ? detected : opts.dialect;
+  const output = format(source, { language, keywordCase: opts.keywords, tabWidth: opts.indent });
+  const after = inspectSql(output).protectedTokens;
+  if (after.length !== before.protectedTokens.length || after.some((t, i) => t !== before.protectedTokens[i]))
+    return source;
+  return output;
 }
 export {
   formatSql

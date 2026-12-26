@@ -4,7 +4,7 @@
   "type": "declarative",
   "id": "iks.formatter",
   "name": "Winc Formatter",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "%description.registry%",
   "winc": ">=0.3.1030",
   "license": "MIT",
@@ -756,7 +756,7 @@
       {
         "language": "rust",
         "localBin": [],
-        "command": "node -- ${setting:runner} --file={file} --language=rust --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
+        "command": "node -- ${setting:runner} --file={file} --language=rust --rustEdition={rust-edition} --task=format --width=${setting:width} --indent=${setting:indent} --javaEngine=${setting:javaEngine} --javaIndent=${setting:javaIndent} --singleQuote=${setting:singleQuote} --semi=${setting:semi} --projectConfig=${setting:projectConfig} --xmlWhitespace=${setting:xmlWhitespace} --dialect=${setting:dialect} --keywords=${setting:keywords} --javaHome=${setting:javaHome}",
         "when": {
           "settings": {
             "native": true

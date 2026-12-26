@@ -58,7 +58,6 @@ function nearestIgnore(file) {
 }
 
 async function format(source, file, language, opts) {
-  if (language === 'auto') language = detect(file)
   const ignorePath = nearestIgnore(file)
   if (ignorePath) {
     const prettier = await import('prettier')
@@ -84,6 +83,7 @@ async function main() {
         projectConfig: 'false',
         javaHome: '',
         javaEngine: 'builtin',
+        rustEdition: '2021',
         javaIndent: '4',
         dialect: 'auto',
         keywords: 'preserve',
@@ -100,12 +100,21 @@ async function main() {
   const source = input.slice(bom.length)
   if (!source.trim()) return input
   if (source.includes('\0')) throw new Error('文档包含二进制内容，已保留原文。')
-  const output = await format(source, resolve(opts.file), opts.language, opts)
+  const file = resolve(opts.file)
+  const language = opts.language === 'auto' ? detect(file) : opts.language
+  const output = await format(source, file, language, opts)
   if (typeof output !== 'string' || !output.trim()) throw new Error('格式化结果为空，已保留原文。')
   if (output === source) return input
   if (opts.task !== 'format') return bom + output
   const eol = source.match(/\r\n|\n|\r/)?.[0] ?? '\n'
-  return bom + output.replace(/\r\n|\r|\n/g, eol).replace(/[\r\n]+$/, '') + eol
+  const normalized = output.replace(/\r\n|\r|\n/g, eol)
+  // YAML keep-chomping scalars (|+ and >+) include trailing blank lines in their value.
+  if (language === 'yaml') {
+    const keep = /(?:^|\s)[|>](?:[1-9]?\+|\+[1-9]?)(?=\s|$)/.test(source)
+    if (keep && !/[\r\n]$/.test(source)) return bom + normalized.replace(/[\r\n]+$/, '')
+    return bom + normalized
+  }
+  return bom + normalized.replace(/[\r\n]+$/, '') + eol
 }
 
 // Winc treats stdout as the complete replacement. Do not emit logs or partial results there.
