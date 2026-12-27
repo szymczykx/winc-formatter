@@ -419,6 +419,20 @@ test('SQL never moves a table or column onto a possible hash comment line', () =
   checkDialect("select id,\n#>> comment\ndata->>'$.id' from t;", 'mysql', /#>> comment\n\s+data ->> /)
 })
 
+test('SQL Server GO stays on its own line through both formatter entrypoints', () => {
+  const input = 'CREATE TABLE dbo.Users (Id INT NOT NULL)\nGO\nINSERT INTO dbo.Users VALUES (1)\nGO\n'
+  checkDialect(input, 'transactsql', /NOT NULL\)\nGO\nINSERT INTO[\s\S]*\(1\)\nGO\n/)
+  for (const entry of ['sql', 'auto']) {
+    assert.equal(format(entry, 'query.sql', input, { dialect: 'sql' }), input)
+    assert.equal(format(entry, 'query.pgsql.sql', input), input)
+  }
+  const counted = 'select 1\r\ngo 2 -- repeat\r\nselect 2\r\nGO'
+  const output = format('sql', 'query.sql', counted, { keywords: 'upper' })
+  assert.match(output, /1\r\nGO 2 -- repeat\r\nSELECT[\s\S]*2\r\nGO/)
+  assert.equal(format('auto', 'query.sql', counted, { keywords: 'upper' }), output)
+  assert.equal(format('auto', 'query.sql', output, { keywords: 'upper' }), output)
+})
+
 test('SQL Server comparisons keep variables and temporary table names intact', () => {
   checkDialect(tsqlVars, 'transactsql', /@i\s+from\s+#tmp\s+where\s+@i < @n/)
   checkDialect(

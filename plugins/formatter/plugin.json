@@ -4,7 +4,7 @@
   "type": "declarative",
   "id": "iks.formatter",
   "name": "Winc Formatter",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "%description.registry%",
   "winc": ">=0.3.1030",
   "license": "MIT",

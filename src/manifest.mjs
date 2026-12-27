@@ -88,8 +88,8 @@ const settings = [
     optionLabels: [label('sql.auto', '自动识别', 'Automatic'), ...supportedDialects],
     description: label(
       'sql.help',
-      '自动模式先看文件名，再按注释、变量和运算符判断。遇到歧义可手选方言，Oracle 查询选 plsql。',
-      'Check filenames first, then comments, variables and operators. Choose a dialect for ambiguous SQL. Use plsql for Oracle queries.',
+      '自动模式先看文件名，再按 GO 批次分隔符、注释、变量和运算符判断。遇到歧义可手选方言，Oracle 查询选 plsql。',
+      'Check filenames first, then GO batch separators, comments, variables and operators. Choose a dialect for ambiguous SQL. Use plsql for Oracle queries.',
     ),
   }),
   setting('keywords', 'SQL 关键字大小写', 'SQL keyword case', 'preserve', {

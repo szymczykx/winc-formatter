@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>iks.winc</groupId>
   <artifactId>jdt-formatter</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>

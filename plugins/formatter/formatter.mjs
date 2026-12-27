@@ -333,7 +333,7 @@ async function formatCode(source, file, language, opts) {
     case "properties":
       return formatProperties(source);
     case "sql":
-      return (await import("./engines/sql-FFROTTKJ.mjs")).formatSql(source, file, opts);
+      return (await import("./engines/sql-PAC4SBFD.mjs")).formatSql(source, file, opts);
     default: {
       const web = await import("./engines/web-VWIP7GLK.mjs");
       if (language === "json" && /\.(jsonl|ndjson)$/i.test(name)) return web.formatJsonLines(source);
@@ -436,7 +436,7 @@ async function main() {
   if (typeof output !== "string" || !output.trim()) throw new Error("格式化结果为空，已保留原文。");
   if (output === source) return input;
   if (language === "sql" && opts.task !== "text") {
-    if (opts.task === "fix" && !(await import("./engines/sql-FFROTTKJ.mjs")).safeSqlLineEndings(content, output)) return input;
+    if (opts.task === "fix" && !(await import("./engines/sql-PAC4SBFD.mjs")).safeSqlLineEndings(content, output)) return input;
     return bom + output;
   }
   if (opts.task !== "format") return bom + output;

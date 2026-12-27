@@ -21,7 +21,7 @@
   "xml.ignore": "Ignore whitespace",
   "settings.xmlWhitespace": "XML whitespace",
   "sql.auto": "Automatic",
-  "sql.help": "Check filenames first, then comments, variables and operators. Choose a dialect for ambiguous SQL. Use plsql for Oracle queries.",
+  "sql.help": "Check filenames first, then GO batch separators, comments, variables and operators. Choose a dialect for ambiguous SQL. Use plsql for Oracle queries.",
   "settings.dialect": "SQL dialect",
   "sql.keep": "Preserve",
   "sql.upper": "Uppercase",

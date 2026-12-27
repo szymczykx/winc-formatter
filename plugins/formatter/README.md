@@ -11,7 +11,7 @@ Enable Plugins under Settings → Modules in Winc 0.3.1030 or newer. Use one of 
 | Edition | Installation | Permission |
 | --- | --- | --- |
 | Community | Install [Node.js](https://nodejs.org/) 24.15 or newer on PATH. Search for Winc Formatter in Settings → Plugins → Browse. If unavailable, choose Add Plugin → Install from Git and enter the URL below. | Launch `node` |
-| Standalone | On an Apple Silicon Mac, download `iks.formatter-0.2.3.zip` from [Releases](https://github.com/szymczykx/winc-formatter/releases). Choose Add Plugin and open the ZIP. | Launch the signed, bundled Node.js runtime via macOS `env` |
+| Standalone | On an Apple Silicon Mac, download `iks.formatter-0.2.4.zip` from [Releases](https://github.com/szymczykx/winc-formatter/releases). Choose Add Plugin and open the ZIP. | Launch the signed, bundled Node.js runtime via macOS `env` |
 
 ```text
 https://github.com/szymczykx/winc-formatter.git
@@ -41,9 +41,9 @@ The editor context menu and status bar also expose formatting. Winc controls for
 
 62 types have dedicated formatters. These include Prettier’s web and data formats, Svelte, Astro, PHP, Pug, XML, SVG, Java, SQL, Python, Go, Rust, Swift, C-family languages, Shell, TOML and others. See the [language table](README.zh-CN.md) for the complete list. JSON Lines preserves record boundaries.
 
-SQL uses your explicit dialect first, then a filename such as `query.mysql.sql`, `query.tsql.sql`, `query.oracle.sql` or `query.pgsql.sql`, then syntax clues. MySQL hash comments, SQL Server variables and temporary tables, and Oracle bind parameters help distinguish shared operators such as `->>` and `=>`. SQLite numbered parameters such as `?2` and a mix of `?` and `:name` are detected. PostgreSQL dollar-quoted bodies and newlines separating adjacent string literals are protected. If a compact expression like `x<@y` is ambiguous, choose a dialect to format it.
+SQL uses your explicit dialect first, then a filename such as `query.mysql.sql`, `query.tsql.sql`, `query.oracle.sql` or `query.pgsql.sql`, then syntax clues. MySQL hash comments, SQL Server batch separators (`GO`), variables and temporary tables, and Oracle bind parameters help distinguish shared operators such as `->>` and `=>`. SQLite numbered parameters such as `?2` and a mix of `?` and `:name` are detected. PostgreSQL dollar-quoted bodies and newlines separating adjacent string literals are protected. If a compact expression like `x<@y` is ambiguous, choose a dialect to format it.
 
-The plugin checks the final replacement, including line endings, for changes to protected SQL tokens such as comments, operators, parameters and prefixed strings. It leaves the document unchanged if that check fails. It never executes SQL. ClickHouse keeps the original letter case even when uppercase or lowercase keywords are requested. Other dialects retry with the original case if the formatter appears to have changed an identifier.
+The plugin checks the final replacement, including line endings and standalone `GO` batch boundaries, for changes to protected SQL tokens such as comments, operators, parameters and prefixed strings. It leaves the document unchanged if that check fails. It never executes SQL. ClickHouse keeps the original letter case even when uppercase or lowercase keywords are requested. Other dialects retry with the original case if the formatter appears to have changed an identifier.
 
 For Rust, the native Format Document command uses the edition supplied by Winc for the project. The fallback is 2021. The direct plugin shortcut uses 2021 because Winc only expands `{rust-edition}` in native tool commands.
 

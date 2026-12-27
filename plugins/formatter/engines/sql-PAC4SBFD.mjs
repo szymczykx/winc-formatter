@@ -21154,7 +21154,7 @@ var tokens = new RegExp(
 function detectDialect(hints) {
   if (hints.has("sqlite") || hints.has("positional") && hints.has("bind")) return "sqlite";
   if (hints.has("mysql")) return "mysql";
-  if (hints.has("table")) return "transactsql";
+  if (hints.has("batch") || hints.has("table")) return "transactsql";
   if (hints.has("variable")) return hints.has("jsonArrow") ? "mysql" : "transactsql";
   if (hints.has("postgres")) return "postgresql";
   if (hints.has("bind")) return "plsql";
@@ -21240,6 +21240,16 @@ function inspectSql(source, language) {
       }
       if (token === "->" || token === "->>") hints.add("jsonArrow");
       if (/=>|#[>=-]|@>|<@|@\?|\?[&|]|!~|~\*|<#>|<~>/.test(token)) hints.add("pgOperator");
+    }
+    if (kind.word && /^go$/i.test(token)) {
+      let start = match.index;
+      while (start && /[ \t]/.test(source[start - 1])) start--;
+      const suffix = /^(?:[ \t]+(\d+))?[ \t]*(?:--[^\r\n]*)?(?:[\r\n]|$)/.exec(source.slice(scanner.lastIndex));
+      if (suffix && (!start || /[\r\n]/.test(source[start - 1]))) {
+        hints.add("batch");
+        protectedTokens.push("\nGO " + (suffix[1] ?? "") + "\n");
+        token = "GO";
+      }
     }
     if (kind.operator) protectOperator(token, protectedTokens);
     else protectedTokens.push(token);

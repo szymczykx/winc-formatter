@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { supportedDialects } from 'sql-formatter'
-import { formatSql } from '../src/sql.mjs'
+import { formatSql, safeSqlLineEndings } from '../src/sql.mjs'
 
 // Exercise the entire dialect menu without spawning a process for every mismatch.
 // ZIP tests cover both Winc commands and require successful edits for supported inputs.
@@ -68,4 +68,40 @@ test('SQL protection survives automatic, filename and explicit dialect combinati
       assert.equal(named, manual, dialect + ' did not match the filename')
     }
   }
+})
+
+test('SQL Server batch boundaries remain intact in auto and explicitly selected dialects', () => {
+  const input = 'CREATE TABLE dbo.Users (Id INT NOT NULL)\nGO\nINSERT INTO dbo.Users VALUES (1)\nGO\n'
+  const run = (source, dialect = 'auto', file = 'example.sql', keywords = 'preserve') =>
+    formatSql(source, file, { dialect, indent: 2, keywords })
+  const output = run(input)
+  assert.notEqual(output, input)
+  assert.match(output, /NOT NULL\)\nGO\nINSERT INTO[\s\S]*\(1\)\nGO\n/)
+  assert.equal(run(output), output)
+  assert.equal(run(input, 'transactsql'), output)
+  assert.equal(run(input, 'auto', 'example.tsql.sql'), output)
+  assert.equal(run(input, 'sql'), input)
+  assert.equal(run(input, 'auto', 'example.pgsql.sql'), input)
+
+  const counted = 'select 1\r\n  go 2 -- repeat\r\nselect 2\r\nGO'
+  const upper = run(counted, 'auto', 'example.sql', 'upper')
+  assert.notEqual(upper, counted)
+  assert.match(upper, /1\r\nGO 2 -- repeat\r\nSELECT[\s\S]*2\r\nGO\r?\n?$/)
+  assert.equal(run(upper, 'auto', 'example.sql', 'upper'), upper)
+  assert.equal(run(counted, 'sql'), counted)
+  assert.equal(safeSqlLineEndings(counted, counted.replace('go 2', 'go\r\n2')), false)
+})
+
+test('GO inside comments and literals does not select SQL Server', () => {
+  const run = (source, dialect = 'auto') =>
+    formatSql(source, 'example.sql', { dialect, indent: 2, keywords: 'preserve' })
+  for (const input of [
+    "select 'a\nGO\nb' as value from t where x=1;",
+    'select 1 /* a\nGO\nb */ from t where x=1;',
+    'select 1 -- GO\nfrom t where x=1;',
+  ]) {
+    assert.equal(run(input), run(input, 'sql'))
+  }
+  const pg = 'select $$a\nGO\nb$$ where x=$1;'
+  assert.equal(run(pg), run(pg, 'postgresql'))
 })

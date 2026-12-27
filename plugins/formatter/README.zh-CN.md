@@ -11,7 +11,7 @@
 | 版本 | 安装方法 | 所需程序与权限 |
 | --- | --- | --- |
 | 社区版 | 在「浏览」中搜索 Winc Formatter。找不到时，在「添加插件 → 从 Git 地址安装」输入下方仓库地址 | 安装 [Node.js](https://nodejs.org/) 24.15 或更高版本，允许启动 `node` |
-| 内置运行环境版 | 从 [GitHub Releases](https://github.com/szymczykx/winc-formatter/releases) 下载 `iks.formatter-0.2.3.zip`，在「添加插件」中选择该 ZIP | 仅适用于 Apple 芯片 Mac。允许 macOS 自带的 `env` 启动包内 Node.js |
+| 内置运行环境版 | 从 [GitHub Releases](https://github.com/szymczykx/winc-formatter/releases) 下载 `iks.formatter-0.2.4.zip`，在「添加插件」中选择该 ZIP | 仅适用于 Apple 芯片 Mac。允许 macOS 自带的 `env` 启动包内 Node.js |
 
 ```text
 https://github.com/szymczykx/winc-formatter.git
@@ -77,13 +77,13 @@ https://github.com/szymczykx/winc-formatter.git
 在「设置 → 插件 → Winc Formatter」修改。通用缩进默认 2 空格，建议行宽默认 120。部分引擎有自己的固定样式。JavaScript 默认双引号和分号。
 
 - **项目规则**　默认关闭「信任并使用项目 Prettier 配置」。开启后会读取 Prettier 配置和 `.editorconfig`，并可能在本机执行项目脚本和第三方扩展。仅在信任的项目中开启。无论开关状态如何，插件都遵循从文件目录到 Git 根目录之间最近的 `.prettierignore`。
-- **SQL 方言**　优先使用手选方言。自动模式先看文件名（如 `query.mysql.sql`、`query.tsql.sql`、`query.oracle.sql`、`query.pgsql.sql`），再看语法。遇到 `->>`、`=>` 等共用运算符时，会结合 MySQL 的 `#` 注释、SQL Server 的变量和临时表、Oracle 的绑定参数判断。识别 SQLite 的 `?2` 和 `?` 与 `:name` 混用，保护 PostgreSQL 美元引号内的正文和相邻字符串间的换行。仅凭 `x<@y` 无法区分包含运算和变量比较，此时保留原文，可手选方言。若检测到注释、运算符、变量或带前缀的字符串等被破坏，整份文档保持原样。
+- **SQL 方言**　优先使用手选方言。自动模式先看文件名（如 `query.mysql.sql`、`query.tsql.sql`、`query.oracle.sql`、`query.pgsql.sql`），再看语法。遇到 `->>`、`=>` 等共用运算符时，会结合 MySQL 的 `#` 注释、SQL Server 的 `GO` 批次分隔符、变量和临时表、Oracle 的绑定参数判断。识别 SQLite 的 `?2` 和 `?` 与 `:name` 混用，保护 PostgreSQL 美元引号内的正文和相邻字符串间的换行。仅凭 `x<@y` 无法区分包含运算和变量比较，此时保留原文，可手选方言。若检测到注释、运算符、变量或带前缀的字符串等被破坏，整份文档保持原样。
 - **基础排版**　默认关闭。只有 `.editorconfig` 明确要求时才会去掉行尾空格。补丁上下文、表格字段和 Makefile 制表符可能有意义，启用前请核对项目规则。
 - **修复工具**　默认关闭。启用后为所有已列类型修复重复 UTF-8 BOM 和混用的换行。JS、TS、TSX、CSS 另用 Biome 的安全修复，Python 仅处理多重导入、冗余分号和无占位符的 f 字符串。修复可能改变代码，建议先按 ⌃⌥⇧F 检查结果。启用后插件会接管受支持语言的自动修复工具。Winc 显式指定的修复命令仍优先，⌃⌥⇧F 始终直接调用插件。
 
 ## 哪些情况会保留原文
 
-- **SQL**　例如行内的 `#>` 可能是 PostgreSQL 运算符，也可能是 MySQL 注释。自动识别时，单凭 `#>>` 后的路径或 `FROM` 无法消除歧义，会保留原文。可手选 PostgreSQL 或用 `.pgsql.sql` 文件名。插件检查最终换行处理后的文本，防止字段被并入注释或注释变成可执行语句。为保护列名和表名，ClickHouse 始终保留原始大小写，其他方言检测到疑似标识符被改写时会按原大小写重新排版。
+- **SQL**　例如行内的 `#>` 可能是 PostgreSQL 运算符，也可能是 MySQL 注释。自动识别时，单凭 `#>>` 后的路径或 `FROM` 无法消除歧义，会保留原文。可手选 PostgreSQL 或用 `.pgsql.sql` 文件名。插件检查最终换行处理后的文本，确保 `GO` 批次分隔符保持独立行，防止字段被并入注释或注释变成可执行语句。为保护列名和表名，ClickHouse 始终保留原始大小写，其他方言检测到疑似标识符被改写时会按原大小写重新排版。
 - **混合换行**　除 SQL 外，专用格式化发现同一文档混用 LF、CRLF 或 CR 时会保留原文，防止改变多行字符串或 heredoc。主动调用修复仍可统一换行，请在保存前检查。CSV 和 TSV 存在带引号的跨行字段时，基础排版和修复都保留原文。
 - **文本内容**　若检测到 YAML 文本块、Python 字符串、Sass 或 INI 引号内容、SVG 文字、模板原始块、Markdown 和 MDX 代码块的内容发生变化，会放弃本次排版。Markdown 和 JS 系列模板字符串关闭内嵌语言排版，组件内嵌脚本也会核对模板字面量。含非空数据脚本（如 `<script type="text/plain">`）的文档会保留原文。
 - **特殊文件**　含 `__END__` 数据的 Ruby、含数据尾段或脚本外输出的 PHP、定义字符串化宏的 C 系列文件、没有节名的 `.conf` 文件会保持原样。Roslyn 处理 Visual Basic .NET 的 `.vb` 文件，`.vbs`、`.bas` 保留原文。
