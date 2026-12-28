@@ -1,6 +1,6 @@
 {
   "name": "winc-formatter",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Winc formatter and optional fixers for local files on macOS, Windows and Linux",
   "private": true,
   "type": "module",
