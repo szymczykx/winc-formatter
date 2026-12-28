@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import {
   chmodSync,
   cpSync,
@@ -9,43 +9,41 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { cp } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { basename, join } from 'node:path'
 import { build } from 'esbuild'
 import { dprintEngines } from '../src/dprint.mjs'
 import { createManifest, id, locales } from '../src/manifest.mjs'
+import { nodeDistribution } from './runtime.mjs'
 
-const output = join('dist', id)
-if (process.platform !== 'darwin' || process.arch !== 'arm64')
-  throw new Error('Build the macOS arm64 distribution on an Apple Silicon Mac.')
-const runtime = process.execPath
-const license = join(dirname(dirname(runtime)), 'LICENSE')
-execFileSync('codesign', ['--verify', runtime])
-if (!existsSync(license))
-  throw new Error('Use the official Node.js macOS arm64 distribution with its LICENSE file.')
-
+const target = process.argv[2] ?? 'registry'
+if (!['registry', 'standalone', 'all'].includes(target))
+  throw new Error('Expected build target: registry, standalone or all.')
+const node = target === 'registry' ? null : nodeDistribution()
+const registry = join('dist', 'registry', 'plugins', 'formatter')
+const standalone = join('dist', id)
+const output = target === 'standalone' ? standalone : registry
 const sdk = join(homedir(), '.sdkman/candidates/java/current')
 const env = { ...process.env }
 if (!env.JAVA_HOME && existsSync(join(sdk, 'bin/javac'))) env.JAVA_HOME = sdk
-// Do not let jars from earlier dependency versions leak into the distribution.
-rmSync('target/runtime', { recursive: true, force: true })
-execFileSync('mvn', ['-B', '-ntp', '-q', 'package'], { stdio: 'inherit', env })
+// Avoid stale classes after a JDK change and jars from earlier dependencies.
+// The platform shell also resolves mvn.cmd on Windows.
+execSync('mvn -B -ntp -q clean package', { stdio: 'inherit', env })
 
 rmSync(output, { recursive: true, force: true })
 mkdirSync(join(output, 'locales'), { recursive: true })
-function json(name, data) {
-  writeFileSync(join(output, name), JSON.stringify(data, null, 2) + '\n')
+function json(path, data) {
+  writeFileSync(path, JSON.stringify(data, null, 2) + '\n')
 }
-json('plugin.json', createManifest({ bundled: true }))
 cpSync('LICENSE', join(output, 'LICENSE'))
-for (const [tag, values] of Object.entries(locales)) json('locales/' + tag + '.json', values)
+for (const [tag, values] of Object.entries(locales)) json(join(output, 'locales', tag + '.json'), values)
 for (const doc of readdirSync('.').filter((name) => /^(README|OVERVIEW|CHANGELOG).*\.md$/.test(name)))
   cpSync(doc, join(output, doc))
-cpSync(runtime, join(output, 'runtime/node'))
-cpSync(license, join(output, 'runtime/LICENSE'))
 
 cpSync('target/formatter.jar', join(output, 'java/formatter.jar'))
-cpSync('target/runtime', join(output, 'java/lib'), { recursive: true })
+// Recursive cpSync can leave empty jars on Docker Desktop shared volumes.
+await cp('target/runtime', join(output, 'java/lib'), { recursive: true })
 
 await build({
   entryPoints: ['src/formatter.mjs'],
@@ -147,12 +145,22 @@ for (const [folder, pkg] of Object.entries(packages)) {
   }
 }
 writeFileSync(join(output, 'LICENSES.txt'), notices.join('\n') + '\n')
-// The registry installs a pinned directory. Only the standalone ZIP includes the macOS runtime.
-const registry = join('dist', 'registry', 'plugins', 'formatter')
-rmSync(registry, { recursive: true, force: true })
-cpSync(output, registry, { recursive: true, filter: (source) => source !== join(output, 'runtime') })
-writeFileSync(
-  join(registry, 'plugin.json'),
-  JSON.stringify(createManifest({ bundled: false }), null, 2) + '\n',
-)
-console.log('Built ' + output + ' and ' + registry)
+
+// Build the shared engines once when packaging both distributions.
+if (target === 'all') {
+  rmSync(standalone, { recursive: true, force: true })
+  await cp(registry, standalone, { recursive: true })
+}
+if (target !== 'standalone') json(join(registry, 'plugin.json'), createManifest({ bundled: false }))
+if (node) {
+  json(join(standalone, 'plugin.json'), createManifest({ bundled: true, platform: node.platform }))
+  cpSync(node.runtime, join(standalone, node.platform === 'windows' ? 'runtime/node.exe' : 'runtime/node'))
+  cpSync(node.license, join(standalone, 'runtime/LICENSE'))
+}
+console.log('Built ' + (target === 'all' ? registry + ' and ' + standalone : output))
+
+if (process.argv.includes('--zip')) {
+  const { pack } = await import('./package.mjs')
+  if (target !== 'standalone') pack(registry)
+  if (node) pack(standalone, node)
+}

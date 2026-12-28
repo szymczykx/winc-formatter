@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Format local documents in [Winc](https://winc.si/) on macOS. Choose from 62 dedicated formatters and opt into basic text formatting for 67 additional languages. Use a shortcut, the editor menu, the status bar or format on save.
+Format local documents in [Winc](https://winc.si/) on macOS, Windows and Linux. Choose from 62 dedicated formatters and opt into basic text formatting for 67 additional languages. Use a shortcut, the editor menu, the status bar or format on save.
 
 ## Install
 
@@ -11,29 +11,29 @@ Enable Plugins under Settings → Modules in Winc 0.3.1030 or newer. Use one of 
 | Edition | Installation | Permission |
 | --- | --- | --- |
 | Community | Install [Node.js](https://nodejs.org/) 24.15 or newer on PATH. Search for Winc Formatter in Settings → Plugins → Browse. If unavailable, choose Add Plugin → Install from Git and enter the URL below. | Launch `node` |
-| Standalone | On an Apple Silicon Mac, download `iks.formatter-0.2.4.zip` from [Releases](https://github.com/szymczykx/winc-formatter/releases). Choose Add Plugin and open the ZIP. | Launch the signed, bundled Node.js runtime via macOS `env` |
+| Standalone | Download the ZIP for your OS and CPU from [Releases](https://github.com/szymczykx/winc-formatter/releases) and open it with Add Plugin. | Launch bundled Node.js via `env` on macOS and Linux. Windows requires `process` to launch `node.exe` by path. |
 
 ```text
 https://github.com/szymczykx/winc-formatter.git
 ```
 
-Enable Winc Formatter, review the requested permission, open a named local file and press **⌃⌥F**. Both editions include the formatting engines. The optional Eclipse JDT engine starts Java through Node.js and needs a local JDK 17 or newer. The plugin does not install software.
+Enable Winc Formatter, review the requested permission, open a named local file and press **Ctrl+Alt+F** (Control+Option+F on Mac). Both editions include the formatting engines. The optional Eclipse JDT engine starts Java through Node.js and needs a local JDK 17 or newer. The plugin does not install software.
 
 ## Which formatter runs?
 
 By default, Winc uses an explicit project or user command first. For languages handled by the plugin, **Winc Formatter takes precedence over auto-detected project tools and language server formatting** when no explicit command is set. This also affects format on save.
 
-To keep using your existing formatter, turn off **Use for Format Document** in Settings → Plugins → Winc Formatter. Press **⌃⌥F** to invoke the plugin directly whenever you need it. The plugin uses its own engines and settings, so its output can differ from the project's usual style.
+To keep using your existing formatter, turn off **Use for Format Document** in Settings → Plugins → Winc Formatter. Press **Ctrl+Alt+F** to invoke the plugin directly whenever you need it. The plugin uses its own engines and settings, so its output can differ from the project's usual style.
 
 ## Commands
 
 | Command | Default keys | Use |
 | --- | --- | --- |
-| Format Document | ⌥⌘L | Use Winc’s selected formatter. Explicit project and user commands take priority. |
-| Winc Formatter: Format Document | ⌃⌥F | Format the active buffer, including unsaved edits. |
-| Winc Formatter: Format Text | ⌃⌥F | Apply basic text rules for other languages when enabled. |
-| Winc Formatter: Fix Document | ⌃⌥⇧F | Apply the optional fixer to the document. |
-| Undo | ⌘Z | Undo the previous edit. |
+| Format Document | Ctrl+Alt+L / ⌥⌘L | Use Winc’s selected formatter. Explicit project and user commands take priority. |
+| Winc Formatter: Format Document | Ctrl+Alt+F | Format the active buffer, including unsaved edits. |
+| Winc Formatter: Format Text | Ctrl+Alt+F | Apply basic text rules for other languages when enabled. |
+| Winc Formatter: Fix Document | Ctrl+Alt+Shift+F | Apply the optional fixer to the document. |
+| Undo | Ctrl+Z / ⌘Z | Undo the previous edit. |
 
 The editor context menu and status bar also expose formatting. Winc controls format on save and exclusions under Settings → Formatting. Shortcut presets and user bindings may override defaults.
 
@@ -62,16 +62,17 @@ These checks cover known cases. Review edits to mixed-language files and project
 
 ## Build from source
 
-Use an Apple Silicon Mac, the official macOS arm64 Node.js distribution (24.15 or later with LICENSE), npm, JDK 17+, Maven and Winc. Set WINC_BIN to override the CLI location.
+Use Node.js 24.15+, npm, JDK 17+ and Maven.
 
 ```sh
 npm ci
 npm test
+npm run package
 ```
 
-The tests build both distributions and run the commands from the extracted ZIPs with isolated home directories and PATHs. To prepare a release, run `npm run stage:registry` after testing. It copies the verified community build into `plugins/formatter/` and checks it byte for byte. Use `npm run stage:registry -- --check` to compare without writing. The standalone ZIP in `dist/` contains the additional runtime. Winc's pack command by itself misses lazy imports, WebAssembly assets and JDT libraries.
+The community ZIP works on all three systems. The standalone ZIP uses the local Node.js distribution or the one in `WINC_NODE_DIR` for cross-builds. Run `npm run test:release` with Winc on the target system.
 
-For development, load one plugin directory and set its native script path to `formatter.mjs` inside that directory. For the standalone build, also select `runtime/node`. Standard installations use the default paths.
+For portable or custom installs, select the installed `formatter.mjs` and, if bundled, the Node.js executable under `runtime/` in the plugin settings.
 
 ## License and source
 

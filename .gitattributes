@@ -1,3 +1,9 @@
+# The build copies these files into both distributions, including on Windows.
+/*.md text eol=lf
+/LICENSE text eol=lf
+/notices/* text eol=lf
+/pom.xml text eol=lf
+
 # The registry verifies the exact bytes of the files under this directory.
 plugins/formatter/** -text linguist-generated=true
 *.wasm binary

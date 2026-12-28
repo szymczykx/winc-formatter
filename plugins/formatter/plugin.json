@@ -9,7 +9,9 @@
   "winc": ">=0.3.1030",
   "license": "MIT",
   "platforms": [
-    "macos"
+    "macos",
+    "linux",
+    "windows"
   ],
   "permissions": [
     {
@@ -324,11 +326,16 @@
       {
         "key": "runner",
         "title": "%settings.runner%",
-        "type": "file",
-        "default": "~/Library/Application Support/winc/plugins/iks.formatter/formatter.mjs",
-        "extensions": [
-          "mjs"
-        ],
+        "type": "choice",
+        "default": "",
+        "discover": {
+          "browse": "file",
+          "auto": {
+            "macos": "~/Library/Application Support/winc/plugins/iks.formatter/formatter.mjs",
+            "linux": "~/.config/winc/plugins/iks.formatter/formatter.mjs",
+            "windows": "~/AppData/Roaming/winc/plugins/iks.formatter/formatter.mjs"
+          }
+        },
         "description": "%path.help%"
       }
     ],

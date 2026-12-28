@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, symlinkSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
-import { id, version } from '../src/manifest.mjs'
+import { id } from '../src/manifest.mjs'
+import { extract } from '../scripts/package.mjs'
+import { nodeDistribution } from '../scripts/runtime.mjs'
 
 // Use the ZIP, with no node_modules or project build output on the runtime classpath.
 const registry = process.env.WINC_DISTRIBUTION === 'registry'
@@ -13,21 +15,29 @@ after(() => rmSync(home, { recursive: true, force: true }))
 writeFileSync(join(home, '.prettierrc'), '{}')
 writeFileSync(join(home, '.editorconfig'), 'root=true\n')
 writeFileSync(join(home, '.prettierignore'), '')
-const install = join(home, 'Library/Application Support/winc/plugins', id)
-mkdirSync(install, { recursive: true })
-execFileSync('/usr/bin/unzip', [
-  '-q',
-  'dist/' + id + '-' + version + (registry ? '-registry' : '') + '.zip',
-  '-d',
-  install,
-])
+const platform = { darwin: 'macos', win32: 'windows', linux: 'linux' }[process.platform]
+const windows = platform === 'windows'
+const config = { macos: 'Library/Application Support', linux: '.config', windows: 'AppData/Roaming' }[
+  platform
+]
+const install = join(home, config, 'winc/plugins', id)
+const target = registry ? null : nodeDistribution()
+if (target) {
+  assert.equal(target.platform, platform, 'Run plugin tests on the target system')
+  assert.equal(target.arch, process.arch, 'Run plugin tests on the target architecture')
+}
+extract(target, install)
 const bin = join(home, 'bin')
 mkdirSync(bin)
-if (registry) symlinkSync(process.execPath, join(bin, 'node'))
-else symlinkSync('/usr/bin/env', join(bin, 'env'))
+if (!windows) {
+  if (registry) symlinkSync(process.execPath, join(bin, 'node'))
+  else symlinkSync('/usr/bin/env', join(bin, 'env'))
+}
 const manifest = JSON.parse(readFileSync(join(install, 'plugin.json')))
 const { contributes: plugin } = manifest
-const defaults = Object.fromEntries(plugin.settings.map(({ key, default: value }) => [key, value]))
+const defaults = Object.fromEntries(
+  plugin.settings.map(({ key, default: value, discover }) => [key, discover?.auto?.[platform] ?? value]),
+)
 
 function run(language, filename, source, settings = {}, task = 'format') {
   const file = join(home, filename)
@@ -38,20 +48,25 @@ function run(language, filename, source, settings = {}, task = 'format') {
       ? plugin.commands.find((c) => c.args.includes('--task=' + task))
       : tools.find((f) => f.language === language)
   const template = language === 'auto' ? command.args : command.command.split(' ').slice(1)
-  const args = template.map((word) =>
+  const expand = (word) =>
     word
       .replaceAll('${plugin:dir}', install)
       .replaceAll('${file:path}', file)
       .replaceAll('{file}', file)
       .replaceAll('{rust-edition}', options.rustEdition ?? '2021')
-      .replace(/\$\{setting:(\w+)\}/g, (_, key) => String(options[key]).replace(/^~\//, home + '/')),
-  )
-  const program = command.command.split(' ')[0]
+      .replace(/\$\{setting:(\w+)\}/g, (_, key) => String(options[key]).replace(/^~\//, home + '/'))
+  const args = template.map(expand)
+  const program = expand(command.command.split(' ')[0])
   return spawnSync(program, args, {
     cwd: home,
     encoding: 'utf8',
     input: source,
-    env: { PATH: bin, HOME: home, LANG: 'en_US.UTF-8' },
+    env: {
+      PATH: windows && registry ? dirname(process.execPath) : bin,
+      HOME: home,
+      LANG: 'en_US.UTF-8',
+      ...(windows ? { USERPROFILE: home, SystemRoot: process.env.SystemRoot, TEMP: home, TMP: home } : {}),
+    },
     timeout: 30000,
   })
 }
@@ -1011,14 +1026,19 @@ test('Built-in Java retains imports, optional JDT honors custom indentation', ()
     process.env.JAVA_HOME ??
     (existsSync(join(sdk, 'bin/java'))
       ? sdk
-      : execFileSync('/usr/libexec/java_home', { encoding: 'utf8' }).trim())
+      : platform === 'macos'
+        ? execFileSync('/usr/libexec/java_home', { encoding: 'utf8' }).trim()
+        : undefined)
+  assert.ok(javaHome, 'Set JAVA_HOME to test Eclipse JDT')
   const output = format('java', 'Foo.java', java, { javaEngine: 'jdt', javaHome, javaIndent: 3 })
   assert.match(output, /\n {6}return 1;/)
 })
 
 test('Distribution permissions and requirements match the actual launch command', () => {
-  const program = registry ? 'node' : 'env'
-  assert.deepEqual(manifest.permissions, [{ kind: 'process', command: program }])
+  const direct = !registry && windows
+  const program = registry ? 'node' : direct ? '${plugin:dir}/runtime/node.exe' : 'env'
+  assert.deepEqual(manifest.platforms, registry ? ['macos', 'linux', 'windows'] : [platform])
+  assert.deepEqual(manifest.permissions, direct ? ['process'] : [{ kind: 'process', command: program }])
   assert.equal(manifest.license, 'MIT')
   assert.equal(defaults.projectConfig, false)
   assert.equal(existsSync(join(install, 'runtime')), !registry)
@@ -1026,7 +1046,9 @@ test('Distribution permissions and requirements match the actual launch command'
   assert.ok(plugin.commands.every((c) => c.command === program && c.args[0] === '--'))
   assert.ok(
     [...plugin.formatters, ...plugin.fixers].every(
-      (tool) => tool.command.startsWith(program + ' -- ') && tool.localBin.length === 0,
+      (tool) =>
+        tool.command.startsWith((direct ? '${setting:runtime}' : program) + ' -- ') &&
+        tool.localBin.length === 0,
     ),
   )
   if (registry)
@@ -1034,7 +1056,8 @@ test('Distribution permissions and requirements match the actual launch command'
       manifest.requires.map((r) => r.program),
       ['node'],
     )
-  else execFileSync('/usr/bin/codesign', ['--verify', join(install, 'runtime/node')])
+  else if (platform === 'macos')
+    execFileSync('/usr/bin/codesign', ['--verify', join(install, 'runtime/node')])
 })
 
 test('Distribution includes both localizations and documentation', () => {

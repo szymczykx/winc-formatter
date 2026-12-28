@@ -29,14 +29,14 @@
   "settings.keywords": "SQL keyword case",
   "jdk.help": "A JDK 17+ folder containing bin/java. Otherwise use JAVA_HOME, SDKMAN, then PATH.",
   "settings.javaHome": "JDK home for Eclipse JDT (optional)",
-  "runtime.help": "Keep the default for ZIP installs. For development select runtime/node inside the plugin.",
+  "runtime.help": "For custom installs, select the Node.js executable in the plugin’s runtime folder.",
   "settings.runtime": "Native formatter runtime",
-  "path.help": "Keep the default for standard installs. In development select formatter.mjs in the build directory.",
+  "path.help": "For custom installs, select formatter.mjs in the plugin folder.",
   "settings.runner": "Native formatter script path",
   "command.format": "Winc Formatter: Format Document",
   "command.text": "Winc Formatter: Format Text",
   "command.fix": "Winc Formatter: Fix Document",
-  "description.bundled": "Format web, Java, SQL, Python and more. Includes Node.js for Apple Silicon Macs.",
+  "description.bundled": "Format web, Java, SQL, Python and more. Includes Node.js.",
   "description.registry": "Format 62 file types including web, Java, SQL and Python. Optional fixes. Requires Node.js 24.15+.",
   "node.help": "Install Node.js 24.15 or newer and make node available on PATH."
 }

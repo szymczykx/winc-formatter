@@ -17,9 +17,10 @@ function number(value, min, max, name) {
 }
 
 function formatJava(source, file, opts) {
+  const executable = process.platform === 'win32' ? 'java.exe' : 'java'
   const candidates = [process.env.JAVA_HOME, join(homedir(), '.sdkman/candidates/java/current')]
-  const jdk = opts.javaHome || candidates.find((home) => home && existsSync(join(home, 'bin/java')))
-  const java = jdk ? join(jdk, 'bin/java') : 'java'
+  const jdk = opts.javaHome || candidates.find((home) => home && existsSync(join(home, 'bin', executable)))
+  const java = jdk ? join(jdk, 'bin', executable) : executable
   const classpath = [join(root, 'java/formatter.jar'), join(root, 'java/lib/*')].join(delimiter)
   const args = [
     '-XX:TieredStopAtLevel=1',

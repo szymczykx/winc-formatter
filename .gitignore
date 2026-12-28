@@ -3,4 +3,12 @@
 /work/
 /dist/
 /target/
+/coverage/
+.idea/
+.vscode/
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
 .DS_Store

@@ -18,7 +18,18 @@ function setting(key, chinese, english, value, extras = {}) {
   const type = extras.options ? 'choice' : typeof value
   return { key, title, type, default: value, ...extras }
 }
-const home = '~/Library/Application Support/winc/plugins/' + id
+// Winc expands discover.auto per platform in native tools. Background commands use the plugin directory.
+const roots = {
+  macos: '~/Library/Application Support/winc/plugins/' + id,
+  linux: '~/.config/winc/plugins/' + id,
+  windows: '~/AppData/Roaming/winc/plugins/' + id,
+}
+function pluginFile(path) {
+  const auto = Object.fromEntries(
+    Object.entries(roots).map(([platform, root]) => [platform, root + '/' + path]),
+  )
+  return { type: 'choice', discover: { browse: 'file', auto } }
+}
 const settings = [
   setting('native', '接入「格式化文档」', 'Use for Format Document', true, {
     description: label(
@@ -108,21 +119,20 @@ const settings = [
       'A JDK 17+ folder containing bin/java. Otherwise use JAVA_HOME, SDKMAN, then PATH.',
     ),
   }),
-  setting('runtime', '原生格式化运行时路径', 'Native formatter runtime', home + '/runtime/node', {
-    type: 'file',
+  setting('runtime', '原生格式化运行时路径', 'Native formatter runtime', '', {
+    ...pluginFile('runtime/node'),
     description: label(
       'runtime.help',
-      'ZIP 安装无需修改。开发加载时选择插件内的 runtime/node。',
-      'Keep the default for ZIP installs. For development select runtime/node inside the plugin.',
+      '非默认安装目录请选择插件 runtime 目录下的 Node.js。',
+      'For custom installs, select the Node.js executable in the plugin’s runtime folder.',
     ),
   }),
-  setting('runner', '原生格式化脚本路径', 'Native formatter script path', home + '/formatter.mjs', {
-    type: 'file',
-    extensions: ['mjs'],
+  setting('runner', '原生格式化脚本路径', 'Native formatter script path', '', {
+    ...pluginFile('formatter.mjs'),
     description: label(
       'path.help',
-      '正常安装时保留默认值。加载开发插件时请选择构建目录中的 formatter.mjs。',
-      'Keep the default for standard installs. In development select formatter.mjs in the build directory.',
+      '非默认安装目录请选择插件内的 formatter.mjs。',
+      'For custom installs, select formatter.mjs in the plugin folder.',
     ),
   }),
 ]
@@ -159,14 +169,14 @@ const commands = [
 // Winc 0.3.1030 allows settings in formatter arguments. Only commands expand the plugin folder.
 const entry = '${setting:runner}'
 const script = '${plugin:dir}/formatter.mjs'
-function tool(language, task, bundled) {
+function tool(language, task, launcher) {
   const settings =
     task === 'fix' ? { fixers: true } : task === 'text' ? { native: true, basic: true } : { native: true }
   return {
     language,
     localBin: [],
     command: [
-      ...(bundled ? ['env', '--', '${setting:runtime}'] : ['node']),
+      ...launcher,
       '--',
       entry,
       '--file={file}',
@@ -181,8 +191,8 @@ function tool(language, task, bundled) {
 const descriptions = {
   bundled: label(
     'description.bundled',
-    '一键格式化前端、Java、SQL、Python 等文件，支持保存时格式化。内置 Node.js，适用于 Apple 芯片 Mac。',
-    'Format web, Java, SQL, Python and more. Includes Node.js for Apple Silicon Macs.',
+    '一键格式化前端、Java、SQL、Python 等文件，支持保存时格式化。内置 Node.js。',
+    'Format web, Java, SQL, Python and more. Includes Node.js.',
   ),
   registry: label(
     'description.registry',
@@ -196,8 +206,18 @@ const nodeHelp = label(
   'Install Node.js 24.15 or newer and make node available on PATH.',
 )
 
-export function createManifest({ bundled }) {
-  const command = bundled ? 'env' : 'node'
+export function createManifest({ bundled, platform }) {
+  if (bundled && !Object.hasOwn(roots, platform)) throw new Error('Missing target platform')
+  const windows = bundled && platform === 'windows'
+  const command = !bundled ? 'node' : windows ? '${plugin:dir}/runtime/node.exe' : 'env'
+  const launcher = !bundled
+    ? ['node']
+    : windows
+      ? ['${setting:runtime}']
+      : ['env', '--', '${setting:runtime}']
+  const options = settings
+    .filter(({ key }) => bundled || key !== 'runtime')
+    .map((s) => (s.key === 'runtime' && windows ? { ...s, ...pluginFile('runtime/node.exe') } : s))
   return {
     $schema: 'https://winc.si/schema/plugin.schema.json',
     manifestVersion: 1,
@@ -208,17 +228,18 @@ export function createManifest({ bundled }) {
     description: bundled ? descriptions.bundled : descriptions.registry,
     winc: '>=0.3.1030',
     license: 'MIT',
-    platforms: ['macos'],
-    permissions: [{ kind: 'process', command }],
+    platforms: bundled ? [platform] : Object.keys(roots),
+    // Winc 0.3.1030 requires process permission for native tools that start an executable by path.
+    permissions: windows ? ['process'] : [{ kind: 'process', command }],
     ...(bundled ? {} : { requires: [{ program: 'node', url: 'https://nodejs.org/', message: nodeHelp }] }),
     contributes: {
       languages: associations,
-      settings: bundled ? settings : settings.filter(({ key }) => key !== 'runtime'),
+      settings: options,
       formatters: [
-        ...languages.map((language) => tool(language, 'format', bundled)),
-        ...basicLanguages.map((language) => tool(language, 'text', bundled)),
+        ...languages.map((language) => tool(language, 'format', launcher)),
+        ...basicLanguages.map((language) => tool(language, 'text', launcher)),
       ],
-      fixers: allLanguages.map((language) => tool(language, 'fix', bundled)),
+      fixers: allLanguages.map((language) => tool(language, 'fix', launcher)),
       commands: commands.map(({ id, title, task, when }) => ({
         id,
         title,
@@ -226,7 +247,7 @@ export function createManifest({ bundled }) {
         command,
         shell: false,
         args: [
-          ...(bundled ? ['--', '${plugin:dir}/runtime/node'] : []),
+          ...(bundled && !windows ? ['--', '${plugin:dir}/runtime/node'] : []),
           '--',
           script,
           '--file=${file:path}',

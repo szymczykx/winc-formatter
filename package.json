@@ -1,7 +1,7 @@
 {
   "name": "winc-formatter",
   "version": "0.2.4",
-  "description": "Winc formatter and optional fixers for local files on macOS",
+  "description": "Winc formatter and optional fixers for local files on macOS, Windows and Linux",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,10 +9,13 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:standalone": "node scripts/build.mjs standalone",
     "check": "node scripts/check.mjs",
-    "test": "node --test test/*.test.mjs && WINC_DISTRIBUTION=registry node --test test/*.test.mjs",
-    "package": "npm run build && npm run check",
-    "pretest": "npm run package",
+    "test": "node --test test/sql.test.mjs test/source.test.mjs test/package.test.mjs",
+    "test:release": "npm test && npm run package && npm run check && node scripts/test-release.mjs",
+    "package": "node scripts/build.mjs all --zip",
+    "package:registry": "node scripts/build.mjs registry --zip",
+    "package:standalone": "node scripts/build.mjs standalone --zip",
     "stage:registry": "node scripts/stage-registry.mjs"
   },
   "dependencies": {
